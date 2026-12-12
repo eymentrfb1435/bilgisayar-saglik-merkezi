@@ -110,6 +110,24 @@ $xaml = @'
           </DockPanel>
         </Border>
       </TabItem>
+      <TabItem Header="Güvenlik duvarı">
+        <Border Background="#10192A" CornerRadius="0,12,12,12" Padding="20">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel>
+                  <TextBlock Text="Windows Defender Güvenlik Duvarı" FontSize="19" FontWeight="Bold" Foreground="#F2F5FF"/>
+                  <TextBlock Text="Windows'un mevcut güvenlik duvarı ayarlarını görüntüleyin." Foreground="#91A0BD" Margin="0,6,0,0"/>
+                </StackPanel>
+                <Button x:Name="OpenFirewallButton" Grid.Column="1" Content="Windows ayarlarını aç" Margin="12,0,0,0" VerticalAlignment="Center"/>
+              </Grid>
+              <TextBlock Text="Bu denetim yalnızca okuma yapar. Profil veya kural ayarları değiştirilmez. Yenile düğmesiyle durumu tekrar okuyabilirsiniz." TextWrapping="Wrap" Foreground="#91A0BD" Margin="0,12,0,0"/>
+            </StackPanel>
+            <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="FirewallStack"/></ScrollViewer>
+          </DockPanel>
+        </Border>
+      </TabItem>
       <TabItem Header="Çözüm ve kapsam">
         <Border Background="#10192A" CornerRadius="0,12,12,12" Padding="24">
           <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -119,6 +137,7 @@ $xaml = @'
               <TextBlock Text="Bu sürümün okuyabildikleri" FontSize="16" FontWeight="Bold" Foreground="#EAF0FF"/>
               <TextBlock Text="Windows CIM/WMI üzerinden işletim sistemi, cihaz modeli, işlemci, bellek modülleri, grafik birimleri, diskler, anakart, BIOS, pil ve etkin ağ bağdaştırıcılarını gösterir. Erişim izni olmayan veya üretici tarafından paylaşılmayan alanlar boş görünebilir." TextWrapping="Wrap" FontSize="14" Foreground="#B2BED4" Margin="0,8,0,18"/>
               <TextBlock Text="Hata taraması, Windows Olay Görüntüleyicisi'nin Sistem ve Uygulama günlüklerindeki son 14 günün hata kayıtlarını kullanır; her günlükten en fazla 2.000 kayıt alınır. Donanım ölçümleri (sıcaklık gibi) bu sürümde okunmaz; bu nedenle uygulama tek başına arıza teşhisi koymaz." TextWrapping="Wrap" FontSize="14" Foreground="#B2BED4"/>
+              <TextBlock Text="Güvenlik Duvarı sekmesi, Windows Defender Güvenlik Duvarı'nın etki alanı, özel ve genel profillerini, varsayılan trafik davranışını ve etkin ağ türünü okur. Ayar değiştirmez; Windows ayarları bağlantısı yerleşik denetim panelini açar." TextWrapping="Wrap" FontSize="14" Foreground="#B2BED4" Margin="0,18,0,0"/>
             </StackPanel>
           </ScrollViewer>
         </Border>
@@ -139,8 +158,10 @@ $statusText = $window.FindName('StatusText')
 $specsLeft = $window.FindName('SpecsLeft')
 $specsRight = $window.FindName('SpecsRight')
 $issuesStack = $window.FindName('IssuesStack')
+$firewallStack = $window.FindName('FirewallStack')
 $script:computerSpecs = [ordered]@{}
 $script:recurringIssues = @()
+$script:firewallOverview = $null
 $script:lastScan = Get-Date
 
 function Format-SizeGB {
@@ -284,6 +305,102 @@ function Get-ComputerSpecs {
     return @{ Specs = $specs; Cpu = $cpuNames; Ram = (Format-SizeGB $ramBytes); Gpu = (Join-Values @($gpus | ForEach-Object { $_.Name })) }
 }
 
+function Convert-FirewallBoolean {
+    param([object]$Value)
+    if ($Value -eq $true) { return 'Etkin' }
+    if ($Value -eq $false) { return 'Kapalı' }
+    return 'Bilinmiyor'
+}
+
+function Convert-FirewallAction {
+    param([object]$Action)
+    switch ([string]$Action) {
+        'Block' { return 'Engelle' }
+        'Allow' { return 'İzin ver' }
+        'NotConfigured' { return 'Politikadan belirleniyor' }
+        default { if ($null -eq $Action) { return 'Bilinmiyor' }; return [string]$Action }
+    }
+}
+
+function Get-FirewallOverview {
+    try {
+        $profiles = @(Get-NetFirewallProfile -PolicyStore ActiveStore -ErrorAction Stop)
+        if ($profiles.Count -eq 0) { throw 'Windows Güvenlik Duvarı profilleri bulunamadı.' }
+
+        $profileNames = @{ Domain = 'Etki alanı profili'; Private = 'Özel ağ profili'; Public = 'Genel ağ profili' }
+        $profileCards = @()
+        foreach ($profile in @($profiles | Sort-Object Name)) {
+            $title = if ($profileNames.ContainsKey([string]$profile.Name)) { $profileNames[[string]$profile.Name] } else { [string]$profile.Name }
+            $profileCards += [pscustomobject]@{
+                Name = [string]$profile.Name
+                Title = $title
+                Enabled = [bool]$profile.Enabled
+                Inbound = [string]$profile.DefaultInboundAction
+                Rows = [ordered]@{
+                    'Profil durumu' = (Convert-FirewallBoolean $profile.Enabled)
+                    'Gelen bağlantıların varsayılanı' = (Convert-FirewallAction $profile.DefaultInboundAction)
+                    'Giden bağlantıların varsayılanı' = (Convert-FirewallAction $profile.DefaultOutboundAction)
+                    'Gelen kurallar' = (Convert-FirewallBoolean $profile.AllowInboundRules)
+                    'Engellenen trafik günlüğü' = (Convert-FirewallBoolean $profile.LogBlocked)
+                    'Günlük dosyası' = [string]$profile.LogFileName
+                }
+            }
+        }
+
+        $networkProfiles = @()
+        try { $networkProfiles = @(Get-NetConnectionProfile -ErrorAction Stop) } catch { $networkProfiles = @() }
+        $networkNames = @{ DomainAuthenticated = 'Etki alanı'; Private = 'Özel'; Public = 'Genel' }
+        $networkRows = @($networkProfiles | ForEach-Object {
+            $category = if ($networkNames.ContainsKey([string]$_.NetworkCategory)) { $networkNames[[string]$_.NetworkCategory] } else { [string]$_.NetworkCategory }
+            '{0} · {1}' -f $_.Name, $category
+        })
+        $networkSummary = if ($networkRows.Count) { Join-Values $networkRows } else { 'Bağlı ağ profili bulunamadı veya okunamadı.' }
+
+        $disabled = @($profileCards | Where-Object { -not $_.Enabled })
+        $allowInbound = @($profileCards | Where-Object { $_.Inbound -eq 'Allow' })
+        $blockedInbound = @($profileCards | Where-Object { $_.Inbound -eq 'Block' })
+        $recommendations = New-Object System.Collections.Generic.List[string]
+        if ($disabled.Count -gt 0) {
+            $disabledNames = Join-Values @($disabled | ForEach-Object { $_.Title })
+            $summary = 'Dikkat: kapalı güvenlik duvarı profili var.'
+            $recommendations.Add('Kapalı profilleri Windows Güvenliği > Güvenlik duvarı ve ağ koruması bölümünden inceleyin. Yönetilen bir iş/okul bilgisayarıysa yöneticinize danışın.')
+            $recommendations.Add('Windows güvenlik duvarını kapalı bırakmak cihazı gelen ağ bağlantılarına karşı daha az korur. Microsoft, güvenlik duvarının etkin tutulmasını önerir.')
+            $recommendations.Add('Kapalı profiller: ' + $disabledNames)
+        }
+        elseif ($allowInbound.Count -gt 0) {
+            $summary = 'Bazı profiller gelen bağlantılara varsayılan olarak izin veriyor.'
+            $recommendations.Add('Bu ayar bilinçli yapılandırılmadıysa Windows Güvenliği veya kuruluş yöneticinizle kontrol edin; genel ağlarda yalnızca gerekli uygulamalara izin veren kurallar kullanın.')
+        }
+        elseif ($blockedInbound.Count -eq $profileCards.Count) {
+            $summary = 'Tüm profiller etkin; gelen bağlantılar varsayılan olarak engelleniyor.'
+            $recommendations.Add('Temel güvenlik duvarı profilleri etkin görünüyor. Yeni uygulamalara izin verirken yalnızca güvendiğiniz uygulamaları ve gerekli ağ profillerini seçin.')
+        }
+        else {
+            $summary = 'Profiller etkin; bazı varsayılan kurallar merkezi politikadan belirleniyor.'
+            $recommendations.Add('Politikayla yönetilen profillerdeki ayarları Windows Güvenliği veya cihaz yöneticiniz üzerinden doğrulayın.')
+        }
+
+        return [pscustomobject]@{
+            Available = $true
+            Summary = $summary
+            Profiles = $profileCards
+            Networks = $networkSummary
+            Recommendations = @($recommendations)
+            Error = ''
+        }
+    }
+    catch {
+        return [pscustomobject]@{
+            Available = $false
+            Summary = 'Windows Güvenlik Duvarı durumu okunamadı.'
+            Profiles = @()
+            Networks = ''
+            Recommendations = @('Windows PowerShell 5.1 ve NetSecurity bileşeninin kullanılabildiğini kontrol edin.', 'Yönetilen bir bilgisayarsa bu bilgileri kuruluş yöneticiniz kısıtlamış olabilir.')
+            Error = $_.Exception.Message
+        }
+    }
+}
+
 function Get-FixGuidance {
     param([string]$Provider, [int]$Id)
     if ($Provider -match 'Kernel-Power' -and $Id -eq 41) {
@@ -416,6 +533,38 @@ function Update-Interface {
     else {
         foreach ($issue in $script:recurringIssues) { Add-IssueCard -Issue $issue }
     }
+    Update-FirewallInterface
+}
+
+function Update-FirewallInterface {
+    $firewallStack.Children.Clear()
+    if ($null -eq $script:firewallOverview) { return }
+
+    if (-not $script:firewallOverview.Available) {
+        $unavailableRows = [ordered]@{
+            'Durum' = $script:firewallOverview.Summary
+            'Ayrıntı' = $script:firewallOverview.Error
+            'Önerilen adım' = ($script:firewallOverview.Recommendations -join "`n")
+        }
+        Add-SpecCard -Panel $firewallStack -Title 'Bilgi alınamadı' -Rows $unavailableRows
+        return
+    }
+
+    $summaryRows = [ordered]@{
+        'Genel durum' = $script:firewallOverview.Summary
+        'Etkin ağ profili' = $script:firewallOverview.Networks
+    }
+    Add-SpecCard -Panel $firewallStack -Title 'Genel görünüm' -Rows $summaryRows
+
+    foreach ($profile in $script:firewallOverview.Profiles) {
+        Add-SpecCard -Panel $firewallStack -Title $profile.Title -Rows $profile.Rows
+    }
+
+    $recommendationRows = [ordered]@{}
+    for ($i = 0; $i -lt $script:firewallOverview.Recommendations.Count; $i++) {
+        $recommendationRows[('Öneri {0}' -f ($i + 1))] = $script:firewallOverview.Recommendations[$i]
+    }
+    Add-SpecCard -Panel $firewallStack -Title 'Güvenlik notları' -Rows $recommendationRows
 }
 
 function New-ReportText {
@@ -428,6 +577,21 @@ function New-ReportText {
         foreach ($row in $category.Value.GetEnumerator()) { $lines.Add($row.Key + ': ' + $row.Value) }
         $lines.Add('')
     }
+    $lines.Add('[Windows Defender Güvenlik Duvarı]')
+    if ($null -eq $script:firewallOverview -or -not $script:firewallOverview.Available) {
+        $lines.Add('Durum okunamadı.')
+        if ($script:firewallOverview -and $script:firewallOverview.Error) { $lines.Add('Ayrıntı: ' + $script:firewallOverview.Error) }
+    }
+    else {
+        $lines.Add('Genel durum: ' + $script:firewallOverview.Summary)
+        $lines.Add('Etkin ağ profili: ' + $script:firewallOverview.Networks)
+        foreach ($profile in $script:firewallOverview.Profiles) {
+            $lines.Add('[' + $profile.Title + ']')
+            foreach ($row in $profile.Rows.GetEnumerator()) { $lines.Add($row.Key + ': ' + $row.Value) }
+        }
+        foreach ($recommendation in $script:firewallOverview.Recommendations) { $lines.Add('Öneri: ' + $recommendation) }
+    }
+    $lines.Add('')
     $lines.Add('[Tekrarlayan olaylar - son 14 gün]')
     if ($script:recurringIssues.Count -eq 0) { $lines.Add('Eşik değerini karşılayan tekrarlayan hata bulunmadı.') }
     foreach ($issue in $script:recurringIssues) {
@@ -441,7 +605,7 @@ function New-ReportText {
 }
 
 function Start-Scan {
-    $statusText.Text = 'Sistem bilgileri ve Windows olay kayıtları okunuyor…'
+    $statusText.Text = 'Sistem bilgileri, hata kayıtları ve güvenlik duvarı durumu okunuyor…'
     $window.Cursor = [System.Windows.Input.Cursors]::Wait
     try {
         $result = Get-ComputerSpecs
@@ -471,12 +635,17 @@ function Start-Scan {
         $issueSummary.Text = 'Hata günlükleri okunamadı'
         $statusText.Text = 'Windows olay günlükleri okunamadı: ' + $_.Exception.Message
     }
+    $script:firewallOverview = Get-FirewallOverview
     $script:lastScan = Get-Date
     Update-Interface
     $window.Cursor = [System.Windows.Input.Cursors]::Arrow
 }
 
 $window.FindName('RefreshButton').Add_Click({ Start-Scan })
+$window.FindName('OpenFirewallButton').Add_Click({
+    try { Start-Process -FilePath 'control.exe' -ArgumentList 'firewall.cpl' }
+    catch { $statusText.Text = 'Windows Güvenlik Duvarı açılamadı: ' + $_.Exception.Message }
+})
 $window.FindName('ExportButton').Add_Click({
     $dialog = New-Object Microsoft.Win32.SaveFileDialog
     $dialog.Title = 'Bilgisayar raporunu kaydet'
