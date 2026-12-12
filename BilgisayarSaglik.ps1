@@ -68,6 +68,7 @@ $xaml = @'
         <TextBlock Text="Sistem durumu, Windows güvenliği ve tekrarlayan hatalar" FontSize="13" Foreground="#91A0BD" Margin="0,4,0,0"/>
       </StackPanel>
       <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+        <CheckBox x:Name="IncludeSensitiveReportDetailsCheckBox" Content="Ağ ve hata ayrıntıları" ToolTip="Dışa aktarılan rapora bilgisayar adı, ağ adı, IP/MAC adresleri ve ham olay iletilerini ekler." IsChecked="False" Foreground="#AAB8D0" Margin="0,0,14,0" VerticalAlignment="Center"/>
         <Button x:Name="RefreshButton" Content="Şimdi tara" Background="#3459D4"/>
         <Button x:Name="ExportButton" Content="Raporu dışa aktar" Margin="0"/>
       </StackPanel>
@@ -105,8 +106,21 @@ $xaml = @'
             <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
               <TextBlock Text="Bu taramada öne çıkanlar" FontSize="19" FontWeight="Bold" Foreground="#F2F5FF"/>
               <TextBlock Text="Disk alanı, bellek, Windows Defender, güvenlik duvarı ve tekrarlayan olay kayıtlarından oluşturulan açıklayıcı bulgular. Anlık kullanım değerleri kısa süreli ölçümdür." TextWrapping="Wrap" Foreground="#91A0BD" Margin="0,6,0,0"/>
+              <Button x:Name="OpenStorageSettingsButton" Content="Depolama ayarlarını aç" HorizontalAlignment="Left" Margin="0,10,0,0" Background="#233354"/>
             </StackPanel>
             <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="HealthStack"/></ScrollViewer>
+          </DockPanel>
+        </Border>
+      </TabItem>
+      <TabItem Header="Aygıt sorunları">
+        <Border Background="#10192A" CornerRadius="0,12,12,12" Padding="20">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+              <TextBlock Text="Windows Aygıt Yöneticisi bulguları" FontSize="19" FontWeight="Bold" Foreground="#F2F5FF"/>
+              <TextBlock Text="Windows'un hata kodu verdiği takılı aygıtlar listelenir. Kullanıcı tarafından kapatılmış veya bağlı olmayan aygıtlar sorun listesine alınmaz. Sürücü değişikliklerini yalnızca cihaz üreticisinin resmî kaynağından yapın." TextWrapping="Wrap" Foreground="#91A0BD" Margin="0,6,0,0"/>
+              <Button x:Name="OpenDeviceManagerButton" Content="Aygıt Yöneticisi'ni aç" HorizontalAlignment="Left" Margin="0,10,0,0" Background="#233354"/>
+            </StackPanel>
+            <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="DeviceStack"/></ScrollViewer>
           </DockPanel>
         </Border>
       </TabItem>
@@ -115,7 +129,11 @@ $xaml = @'
           <DockPanel>
             <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
               <TextBlock Text="Son 14 günün olay kayıtları" FontSize="19" FontWeight="Bold" Foreground="#F2F5FF"/>
-              <TextBlock Text="Sistem ve Uygulama günlüklerindeki kritik ve hata kayıtları incelenir (her günlükten en fazla 2.000 kayıt). Aynı kaynak ve olay kodu en az 3 kez görülürse burada listelenir. Bu uygulama bilgisayarınızda otomatik değişiklik yapmaz." TextWrapping="Wrap" Foreground="#91A0BD" Margin="0,6,0,0"/>
+              <TextBlock Text="Sistem, Uygulama ve Windows Update kayıt günlüğü kullanılabiliyorsa buradaki kritik/hata olayları taranır (günlük başına en fazla 2.000 kayıt). Aynı kaynak, olay kodu ve günlükte en az 3 kez görülenler listelenir. Bu uygulama bilgisayarınızda otomatik değişiklik yapmaz." TextWrapping="Wrap" Foreground="#91A0BD" Margin="0,6,0,0"/>
+              <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                <Button x:Name="OpenWindowsUpdateButton" Content="Windows Update ayarlarını aç" Background="#233354"/>
+                <Button x:Name="OpenEventViewerButton" Content="Olay Görüntüleyicisi'ni aç" Background="#233354" Margin="0"/>
+              </StackPanel>
             </StackPanel>
             <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="IssuesStack"/></ScrollViewer>
           </DockPanel>
@@ -149,8 +167,10 @@ $xaml = @'
               <TextBlock Text="Sorunu güvenle çözmeye başlayın" FontSize="21" FontWeight="Bold" Foreground="#F2F5FF"/>
               <TextBlock Text="Her hata kartında olası nedenler ve adım adım öneriler bulunur. Önce önemli dosyalarınızı yedekleyin; BIOS, sürücü veya disk işlemlerinde bilgisayar üreticinizin yönergelerini izleyin. Donanım arızası şüphesinde teknik destek alın." TextWrapping="Wrap" FontSize="14" Foreground="#B2BED4" Margin="0,10,0,22"/>
               <TextBlock Text="Bu sürümün okuyabildikleri" FontSize="16" FontWeight="Bold" Foreground="#EAF0FF"/>
-              <TextBlock Text="Windows CIM/WMI üzerinden işletim sistemi, cihaz modeli, işlemci, bellek modülleri, grafik birimleri, diskler, anakart, BIOS, pil ve etkin ağ bağdaştırıcılarını gösterir. Erişim izni olmayan veya üretici tarafından paylaşılmayan alanlar boş görünebilir." TextWrapping="Wrap" FontSize="14" Foreground="#B2BED4" Margin="0,8,0,18"/>
-              <TextBlock Text="Hata taraması, Windows Olay Görüntüleyicisi'nin Sistem ve Uygulama günlüklerindeki son 14 günün kritik/hata kayıtlarını kullanır; her günlükten en fazla 2.000 kayıt alınır. Donanım ölçümleri (sıcaklık gibi) bu sürümde okunmaz; bu nedenle uygulama tek başına arıza teşhisi koymaz." TextWrapping="Wrap" FontSize="14" Foreground="#B2BED4"/>
+              <TextBlock Text="Windows CIM/WMI üzerinden işletim sistemi, cihaz modeli, işlemci, bellek modülleri, grafik birimleri, diskler, anakart, BIOS, pil, ağ bağdaştırıcıları, IP yapılandırması, ağ geçidi ve DNS bilgilerini gösterir. Ayrıca listelenen son KB düzeltmesini ve Windows Update hizmetlerinin anlık durumunu gösterir. KB listesi tüm güncelleme geçmişini kapsamayabilir. Erişim izni olmayan veya üretici tarafından paylaşılmayan alanlar boş görünebilir." TextWrapping="Wrap" FontSize="14" Foreground="#B2BED4" Margin="0,8,0,18"/>
+              <TextBlock Text="Hata taraması, Sistem ve Uygulama günlüklerinin ve etkinse Windows Update günlüğünün son 14 gündeki kritik/hata kayıtlarını kullanır; her günlükten en fazla 2.000 kayıt alınır. Donanım ölçümleri (sıcaklık gibi) bu sürümde okunmaz; bu nedenle uygulama tek başına arıza teşhisi koymaz." TextWrapping="Wrap" FontSize="14" Foreground="#B2BED4"/>
+              <TextBlock Text="Aygıt sorunları sekmesi, Windows Aygıt Yöneticisi hata kodlarını okur. Bilerek devre dışı bırakılan veya bağlı olmayan aygıtlar sorun listesine eklenmez. Sürücü önerileri üreticinin resmî kaynaklarına yönlendirir." TextWrapping="Wrap" FontSize="14" Foreground="#B2BED4" Margin="0,18,0,0"/>
+              <TextBlock Text="Rapor dışa aktarımında bilgisayar adı, ağ adı, IP/MAC adresleri ve ham olay iletileri varsayılan olarak gizlenir. Bunları rapora eklemek için üstteki seçeneği işaretleyin." TextWrapping="Wrap" FontSize="14" Foreground="#B2BED4" Margin="0,18,0,0"/>
               <TextBlock Text="Koruma sekmesi, Windows Defender Antivirus durumu ile Güvenlik Duvarı'nın etki alanı, özel ve genel profillerini, varsayılan trafik davranışını ve etkin ağ türünü okur. Ayar değiştirmez; Windows ayarları bağlantısı yerleşik denetim panelini açar." TextWrapping="Wrap" FontSize="14" Foreground="#B2BED4" Margin="0,18,0,0"/>
             </StackPanel>
           </ScrollViewer>
@@ -174,12 +194,14 @@ $specsRight = $window.FindName('SpecsRight')
 $issuesStack = $window.FindName('IssuesStack')
 $firewallStack = $window.FindName('FirewallStack')
 $healthStack = $window.FindName('HealthStack')
+$deviceStack = $window.FindName('DeviceStack')
 $script:computerSpecs = [ordered]@{}
 $script:computerSnapshot = $null
 $script:recurringIssues = @()
 $script:firewallOverview = $null
 $script:defenderOverview = $null
 $script:healthFindings = @()
+$script:deviceOverview = $null
 $script:lastScan = Get-Date
 
 function Format-SizeGB {
@@ -255,7 +277,28 @@ function Get-ComputerSpecs {
     $storageHealth = @()
     try { $storageHealth = @(Get-PhysicalDisk -ErrorAction Stop) } catch { $storageHealth = @() }
     $batteries = @(Get-CimInstance Win32_Battery -ErrorAction SilentlyContinue)
+    $latestQuickFix = $null
+    try { $latestQuickFix = Get-HotFix -ErrorAction Stop | Where-Object { $_.InstalledOn } | Sort-Object { [datetime]$_.InstalledOn } -Descending | Select-Object -First 1 } catch { $latestQuickFix = $null }
+    $updateServiceRows = @()
+    try {
+        $updateServices = @(Get-Service -Name 'wuauserv', 'bits' -ErrorAction SilentlyContinue)
+        $updateServiceRows = @($updateServices | ForEach-Object {
+            $serviceState = switch ([string]$_.Status) {
+                'Running' { 'Çalışıyor' }
+                'Stopped' { 'Durdurulmuş' }
+                'StartPending' { 'Başlatılıyor' }
+                'StopPending' { 'Durduruluyor' }
+                default { [string]$_.Status }
+            }
+            '{0}: {1}' -f $_.DisplayName, $serviceState
+        })
+    }
+    catch { $updateServiceRows = @() }
     $adapters = @(Get-CimInstance Win32_NetworkAdapterConfiguration -Filter 'IPEnabled=True' -ErrorAction SilentlyContinue)
+    $ipConfigurations = @()
+    try { $ipConfigurations = @(Get-NetIPConfiguration -ErrorAction Stop | Where-Object { $_.InterfaceAlias }) } catch { $ipConfigurations = @() }
+    $activeNetAdapters = @()
+    try { $activeNetAdapters = @(Get-NetAdapter -ErrorAction Stop | Where-Object { $_.Status -eq 'Up' }) } catch { $activeNetAdapters = @() }
 
     $cpuNames = Join-Values @($processors | ForEach-Object { $_.Name })
     $gpuNames = Join-Values @($gpus | ForEach-Object { $_.Name })
@@ -302,9 +345,17 @@ function Get-ComputerSpecs {
         $ips = @($_.IPAddress | Where-Object { $_ -notmatch ':' }) -join ', '
         '{0} · {1} · {2}' -f $_.Description, $_.MACAddress, $ips
     })
+    $networkConfigurationRows = @($ipConfigurations | ForEach-Object {
+        $addresses = Join-Values @($_.IPv4Address | ForEach-Object { $_.IPAddress })
+        $gateways = Join-Values @($_.IPv4DefaultGateway | ForEach-Object { $_.NextHop })
+        $dnsServers = Join-Values @($_.DNSServer | ForEach-Object { $_.ServerAddresses })
+        '{0} · IP: {1} · Ağ geçidi: {2} · DNS: {3}' -f $_.InterfaceAlias, $addresses, $gateways, $dnsServers
+    })
+    $activeLinkRows = @($activeNetAdapters | ForEach-Object { '{0} · {1}' -f $_.Name, $_.LinkSpeed })
     $uptime = (Get-Date) - $os.LastBootUpTime
     $systemName = (@($computer.Manufacturer, $computer.Model) | Where-Object { $_ -and $_.Trim() -ne '' }) -join ' '
     if ([string]::IsNullOrWhiteSpace($systemName)) { $systemName = $env:COMPUTERNAME }
+    $latestQuickFixText = if ($latestQuickFix) { '{0} · {1:dd.MM.yyyy}' -f $latestQuickFix.HotFixID, ([datetime]$latestQuickFix.InstalledOn) } else { 'Kayıt bulunamadı' }
 
     $specs = [ordered]@{
         'Cihaz ve Windows' = [ordered]@{
@@ -345,6 +396,13 @@ function Get-ComputerSpecs {
         'Pil ve ağ' = [ordered]@{
             'Pil' = if ($batteries.Count) { Join-Values @($batteries | ForEach-Object { 'Şarj {0}% · durum {1}' -f $_.EstimatedChargeRemaining, $_.BatteryStatus }) } else { 'Pil algılanmadı (masaüstü bilgisayar olabilir)' }
             'Etkin ağ bağdaştırıcıları' = (Join-Values $networkRows)
+            'Bağlantı hızı' = (Join-Values $activeLinkRows)
+            'IPv4 / ağ geçidi / DNS' = (Join-Values $networkConfigurationRows)
+        }
+        'Windows Update' = [ordered]@{
+            'Son listelenen KB düzeltmesi' = $latestQuickFixText
+            'Güncelleme hizmetleri' = (Join-Values $updateServiceRows)
+            'Kapsam' = 'KB listesi tüm Windows Update geçmişini kapsamayabilir; güncel durumu Ayarlar > Windows Update bölümünden doğrulayın.'
         }
     }
     return @{
@@ -356,6 +414,7 @@ function Get-ComputerSpecs {
         RamUsedPercent = $ramUsedPercent
         Volumes = $volumeDetails
         StorageHealth = @($storageHealth)
+        NetworkConfigurations = $networkConfigurationRows
     }
 }
 
@@ -529,7 +588,7 @@ function Add-HealthFinding {
 }
 
 function Get-HealthFindings {
-    param([object]$Snapshot, [object]$Firewall, [object]$Defender, [object[]]$Issues)
+    param([object]$Snapshot, [object]$Firewall, [object]$Defender, [object]$Devices, [object[]]$Issues)
     $findings = [System.Collections.Generic.List[object]]::new()
 
     if ($Snapshot) {
@@ -573,6 +632,14 @@ function Get-HealthFindings {
         Add-HealthFinding -List $findings -Severity 'Bilgi' -Title 'Antivirüs durumu doğrulanamadı' -Detail $Defender.Summary -Advice 'Üçüncü taraf koruma yazılımı kullanıyorsanız Windows Güvenliği uygulamasından etkin sağlayıcıyı kontrol edin.'
     }
 
+    if ($Devices -and $Devices.Available -and $Devices.Count -gt 0) {
+        $deviceSeverity = if (@($Devices.Items | Where-Object { $_.Severity -eq 'Önemli' }).Count -gt 0) { 'Önemli' } else { 'Uyarı' }
+        Add-HealthFinding -List $findings -Severity $deviceSeverity -Title 'Aygıt Yöneticisi hata kodları bulundu' -Detail ('Windows {0} takılı aygıtta hata kodu bildiriyor.' -f $Devices.Count) -Advice 'Aygıt sorunları sekmesinde aygıt adı, kodu ve güvenli sürücü inceleme önerilerini kontrol edin.'
+    }
+    elseif ($Devices -and -not $Devices.Available) {
+        Add-HealthFinding -List $findings -Severity 'Bilgi' -Title 'Aygıt durumları okunamadı' -Detail $Devices.Error -Advice 'Aygıt Yöneticisi üzerinden aygıt durumunu görüntüleyin.'
+    }
+
     $issueCount = 0
     $criticalIssueCount = 0
     if ($null -ne $Issues) {
@@ -588,6 +655,54 @@ function Get-HealthFindings {
         Add-HealthFinding -List $findings -Severity 'Bilgi' -Title 'Bu taramada belirgin uyarı saptanmadı' -Detail 'Kontrol edilen ölçümler eşik değerlerini aşmadı.' -Advice 'Bu tarama kesin arıza teşhisi değildir; devam eden belirtiler varsa ayrıca inceleyin.'
     }
     return @($findings)
+}
+
+function Get-DeviceErrorGuidance {
+    param([int]$Code)
+    switch ($Code) {
+        1 { return @{ Title = 'Aygıt doğru yapılandırılmamış'; Advice = 'Aygıtı devre dışı bırakıp yeniden etkinleştirmeden önce Windows Update ve bilgisayar üreticisinin resmî sürücü sayfasını kontrol edin.'; Severity = 'Uyarı' } }
+        2 { return @{ Title = 'Windows sürücüyü yükleyemiyor'; Advice = 'Windows Update veya aygıt üreticisinin resmî sürücü paketinden doğru sürümü kontrol edin.'; Severity = 'Uyarı' } }
+        3 { return @{ Title = 'Sürücü hatası veya kaynak yetersizliği'; Advice = 'Bilgisayarı yeniden başlatıp tekrar gözlemleyin; kod sürerse aygıt üreticisinin sürücüsünü ve sistem kaynaklarını inceleyin.'; Severity = 'Uyarı' } }
+        4 { return @{ Title = 'Aygıt veya sürücü hatası'; Advice = 'Aygıtı ve bağlantısını kontrol edin, ardından yalnızca üreticinin resmî sürücü yönergelerini izleyin.'; Severity = 'Uyarı' } }
+        5 { return @{ Title = 'Aygıt kaynak çakışması'; Advice = 'Aygıtın kaynak ayarlarını elle değiştirmeyin; üretici desteği veya Aygıt Yöneticisi ayrıntılarıyla inceleyin.'; Severity = 'Uyarı' } }
+        10 { return @{ Title = 'Aygıt başlatılamadı'; Advice = 'Bilgisayarı yeniden başlatın, bağlantıyı kontrol edin ve üreticinin resmî sürücü güncellemelerini inceleyin.'; Severity = 'Önemli' } }
+        14 { return @{ Title = 'Yeniden başlatma bekleniyor'; Advice = 'Açık dosyalarınızı kaydedip Windows’u yeniden başlatın; kod sürerse sürücü güncellemelerini inceleyin.'; Severity = 'Bilgi' } }
+        18 { return @{ Title = 'Sürücü yeniden kurulmalı'; Advice = 'Önce doğru sürücüyü bilgisayar veya aygıt üreticisinin resmî sitesinden bulun; bilinmeyen sürücü indirme araçları kullanmayın.'; Severity = 'Uyarı' } }
+        28 { return @{ Title = 'Sürücü yüklenmemiş'; Advice = 'Aygıt modeline uygun sürücüyü Windows Update veya üreticinin resmî destek sayfasından alın.'; Severity = 'Uyarı' } }
+        31 { return @{ Title = 'Windows sürücüyü yükleyemiyor'; Advice = 'Aygıtın özelliklerinden hata ayrıntısını kontrol edin; üreticinin desteklediği sürücüyü kullanın.'; Severity = 'Uyarı' } }
+        37 { return @{ Title = 'Sürücü başlatılamadı'; Advice = 'Windows’u yeniden başlatın ve üreticinin resmî sürücü/firmware yönergelerini inceleyin.'; Severity = 'Uyarı' } }
+        39 { return @{ Title = 'Sürücü eksik veya yüklenemiyor'; Advice = 'Aygıt için doğru Windows sürümünü destekleyen sürücüyü üreticinin resmî sitesinden kontrol edin.'; Severity = 'Uyarı' } }
+        43 { return @{ Title = 'Windows aygıtı durdurdu'; Advice = 'Harici aygıtsa kabloyu/USB bağlantısını kontrol edin. Tekrarlarsa önemli dosyaları yedekleyip üretici desteğine başvurun.'; Severity = 'Önemli' } }
+        52 { return @{ Title = 'Sürücü imzası doğrulanamadı'; Advice = 'Yalnızca üreticinin resmî ve dijital imzalı sürücüsünü kullanın; imza denetimini kapatmayın.'; Severity = 'Önemli' } }
+        default { return @{ Title = ('Aygıt hata kodu {0}' -f $Code); Advice = 'Aygıt Yöneticisi’nde kod ayrıntısını açın ve sürücüyü yalnızca üreticinin resmî kaynağından kontrol edin.'; Severity = 'Uyarı' } }
+    }
+}
+
+function Get-DeviceOverview {
+    try {
+        $reportedDevices = @(Get-CimInstance -ClassName Win32_PnPEntity -ErrorAction Stop | Where-Object {
+            [int]$_.ConfigManagerErrorCode -gt 0 -and [int]$_.ConfigManagerErrorCode -notin @(22, 24, 45)
+        } | Sort-Object Name)
+        $items = @()
+        foreach ($device in @($reportedDevices | Select-Object -First 50)) {
+            $code = [int]$device.ConfigManagerErrorCode
+            $guidance = Get-DeviceErrorGuidance -Code $code
+            $items += [pscustomobject]@{
+                Name = if ($device.Name) { [string]$device.Name } else { 'Adı bildirilmemiş aygıt' }
+                Manufacturer = [string]$device.Manufacturer
+                Class = [string]$device.PNPClass
+                Code = $code
+                Title = $guidance.Title
+                Advice = $guidance.Advice
+                Severity = $guidance.Severity
+                Status = [string]$device.Status
+            }
+        }
+        return [pscustomobject]@{ Available = $true; Count = $reportedDevices.Count; Items = $items; Error = '' }
+    }
+    catch {
+        return [pscustomobject]@{ Available = $false; Count = 0; Items = @(); Error = $_.Exception.Message }
+    }
 }
 
 function Get-FixGuidance {
@@ -626,7 +741,13 @@ function Get-RecurringIssues {
     $start = (Get-Date).AddDays(-14)
     $events = @()
     $readErrors = @()
-    foreach ($logName in @('System', 'Application')) {
+    $logNames = @('System', 'Application')
+    try {
+        $updateLog = Get-WinEvent -ListLog 'Microsoft-Windows-WindowsUpdateClient/Operational' -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($updateLog -and $updateLog.IsEnabled) { $logNames += $updateLog.LogName }
+    }
+    catch { }
+    foreach ($logName in $logNames) {
         foreach ($level in @(1, 2)) {
             try {
                 $events += @(Get-WinEvent -FilterHashtable @{ LogName = $logName; Level = $level; StartTime = $start } -MaxEvents 1000 -ErrorAction Stop)
@@ -636,7 +757,7 @@ function Get-RecurringIssues {
             }
         }
     }
-    $recurring = @($events | Group-Object { '{0}|{1}' -f $_.ProviderName, $_.Id } | Where-Object { $_.Count -ge 3 } | Sort-Object Count -Descending)
+    $recurring = @($events | Group-Object { '{0}|{1}|{2}' -f $_.ProviderName, $_.Id, $_.LogName } | Where-Object { $_.Count -ge 3 } | Sort-Object Count -Descending)
     $items = @()
     foreach ($group in $recurring) {
         $latest = $group.Group | Sort-Object TimeCreated -Descending | Select-Object -First 1
@@ -729,6 +850,7 @@ function Update-Interface {
     }
     Update-FirewallInterface
     Update-HealthInterface
+    Update-DeviceInterface
 }
 
 function Update-FirewallInterface {
@@ -786,14 +908,56 @@ function Update-HealthInterface {
     }
 }
 
+function Update-DeviceInterface {
+    $deviceStack.Children.Clear()
+    if ($null -eq $script:deviceOverview) { return }
+
+    if (-not $script:deviceOverview.Available) {
+        Add-SpecCard -Panel $deviceStack -Title 'Aygıt durumu okunamadı' -Rows ([ordered]@{ 'Ayrıntı' = $script:deviceOverview.Error })
+        return
+    }
+    if ($script:deviceOverview.Count -eq 0) {
+        Add-SpecCard -Panel $deviceStack -Title 'Hata kodlu aygıt bulunmadı' -Rows ([ordered]@{
+            'Durum' = 'Windows’un bildirdiği etkin aygıt hata kodu bulunmadı.'
+            'Not' = 'Kullanıcı tarafından kapatılmış veya bağlı olmayan aygıtlar listelenmez.'
+        })
+        return
+    }
+
+    foreach ($device in $script:deviceOverview.Items) {
+        $rows = [ordered]@{
+            'Kod' = [string]$device.Code
+            'Açıklama' = $device.Title
+            'Önem' = $device.Severity
+            'Üretici / sınıf' = (Join-Values @($device.Manufacturer, $device.Class))
+            'Windows durumu' = (Join-Values @($device.Status))
+            'Önerilen adım' = $device.Advice
+        }
+        Add-SpecCard -Panel $deviceStack -Title $device.Name -Rows $rows
+    }
+    if ($script:deviceOverview.Count -gt $script:deviceOverview.Items.Count) {
+        Add-SpecCard -Panel $deviceStack -Title 'Daha fazla aygıt var' -Rows ([ordered]@{
+            'Not' = ('Windows {0} aygıt için hata kodu bildirdi; burada ilk {1} tanesi gösteriliyor.' -f $script:deviceOverview.Count, $script:deviceOverview.Items.Count)
+        })
+    }
+}
+
 function New-ReportText {
     $lines = New-Object System.Collections.Generic.List[string]
+    $includeSensitiveDetails = $window.FindName('IncludeSensitiveReportDetailsCheckBox').IsChecked -eq $true
     $lines.Add('BİLGİSAYAR SAĞLIK MERKEZİ - RAPOR')
     $lines.Add(('Oluşturulma: {0:dd.MM.yyyy HH:mm}' -f (Get-Date)))
+    if ($includeSensitiveDetails) { $lines.Add('Gizlilik: Ayrıntılı ağ ve olay iletileri rapora eklendi.') }
+    else { $lines.Add('Gizlilik: Bilgisayar adı, ağ adresleri ve ham olay iletileri varsayılan olarak gizlendi.') }
     $lines.Add('')
     foreach ($category in $script:computerSpecs.GetEnumerator()) {
         $lines.Add('[' + $category.Key + ']')
-        foreach ($row in $category.Value.GetEnumerator()) { $lines.Add($row.Key + ': ' + $row.Value) }
+        foreach ($row in $category.Value.GetEnumerator()) {
+            $sensitiveRow = ($category.Key -eq 'Cihaz ve Windows' -and $row.Key -eq 'Bilgisayar adı') -or
+                            ($category.Key -eq 'Pil ve ağ' -and $row.Key -in @('Etkin ağ bağdaştırıcıları', 'IPv4 / ağ geçidi / DNS'))
+            if ($sensitiveRow -and -not $includeSensitiveDetails) { $lines.Add($row.Key + ': [gizlilik için gizlendi]') }
+            else { $lines.Add($row.Key + ': ' + $row.Value) }
+        }
         $lines.Add('')
     }
     $lines.Add('[Windows Defender Güvenlik Duvarı]')
@@ -803,7 +967,8 @@ function New-ReportText {
     }
     else {
         $lines.Add('Genel durum: ' + $script:firewallOverview.Summary)
-        $lines.Add('Etkin ağ profili: ' + $script:firewallOverview.Networks)
+        $networkReport = if ($includeSensitiveDetails) { $script:firewallOverview.Networks } else { '[ağ adı gizlilik için dışa aktarımda gizlendi]' }
+        $lines.Add('Etkin ağ profili: ' + $networkReport)
         foreach ($profile in $script:firewallOverview.Profiles) {
             $lines.Add('[' + $profile.Title + ']')
             foreach ($row in $profile.Rows.GetEnumerator()) { $lines.Add($row.Key + ': ' + $row.Value) }
@@ -829,12 +994,29 @@ function New-ReportText {
         $lines.Add('Öneri: ' + $finding.Advice)
         $lines.Add('')
     }
+    $lines.Add('[Aygıt Yöneticisi bulguları]')
+    if ($null -eq $script:deviceOverview -or -not $script:deviceOverview.Available) {
+        $lines.Add('Aygıt durumları okunamadı.')
+        if ($script:deviceOverview -and $script:deviceOverview.Error) { $lines.Add('Ayrıntı: ' + $script:deviceOverview.Error) }
+    }
+    elseif ($script:deviceOverview.Count -eq 0) { $lines.Add('Listelenecek etkin aygıt hata kodu bulunmadı.') }
+    else {
+        foreach ($device in $script:deviceOverview.Items) {
+            $lines.Add(('{0} | kod {1} | {2} | {3}' -f $device.Name, $device.Code, $device.Severity, $device.Title))
+            $lines.Add('Öneri: ' + $device.Advice)
+        }
+        if ($script:deviceOverview.Count -gt $script:deviceOverview.Items.Count) {
+            $lines.Add(('Toplam {0} aygıt hatası bulundu; ilk {1} tanesi rapora eklendi.' -f $script:deviceOverview.Count, $script:deviceOverview.Items.Count))
+        }
+    }
+    $lines.Add('')
     $lines.Add('[Tekrarlayan olaylar - son 14 gün]')
     if ($script:recurringIssues.Count -eq 0) { $lines.Add('Eşik değerini karşılayan tekrarlayan hata bulunmadı.') }
     foreach ($issue in $script:recurringIssues) {
         $lines.Add(('{0} | Olay {1} | {2} | {3} tekrar | Son: {4:dd.MM.yyyy HH:mm}' -f $issue.Provider, $issue.Id, $issue.Severity, $issue.Count, $issue.Latest))
         $lines.Add($issue.Title)
-        $lines.Add('Özet: ' + $issue.Message)
+        if ($includeSensitiveDetails) { $lines.Add('Ham olay iletisi: ' + $issue.Message) }
+        else { $lines.Add('Ham olay iletisi: [gizlilik için dışa aktarımda gizlendi]') }
         $lines.Add($issue.Steps)
         $lines.Add('')
     }
@@ -842,7 +1024,7 @@ function New-ReportText {
 }
 
 function Start-Scan {
-    $statusText.Text = 'Sistem bilgileri, hata kayıtları ve güvenlik duvarı durumu okunuyor…'
+    $statusText.Text = 'Sistem, aygıt, ağ, güncelleme ve koruma bilgileri okunuyor…'
     $window.Cursor = [System.Windows.Input.Cursors]::Wait
     try {
         $result = Get-ComputerSpecs
@@ -877,8 +1059,9 @@ function Start-Scan {
     }
     $script:firewallOverview = Get-FirewallOverview
     $script:defenderOverview = Get-DefenderOverview
+    $script:deviceOverview = Get-DeviceOverview
     try {
-        $script:healthFindings = @(Get-HealthFindings -Snapshot $script:computerSnapshot -Firewall $script:firewallOverview -Defender $script:defenderOverview -Issues $script:recurringIssues)
+        $script:healthFindings = @(Get-HealthFindings -Snapshot $script:computerSnapshot -Firewall $script:firewallOverview -Defender $script:defenderOverview -Devices $script:deviceOverview -Issues $script:recurringIssues)
     }
     catch {
         $script:healthFindings = @([pscustomobject]@{
@@ -901,6 +1084,22 @@ $window.FindName('OpenWindowsSecurityButton').Add_Click({
 $window.FindName('OpenFirewallButton').Add_Click({
     try { Start-Process -FilePath 'control.exe' -ArgumentList 'firewall.cpl' }
     catch { $statusText.Text = 'Windows Güvenlik Duvarı açılamadı: ' + $_.Exception.Message }
+})
+$window.FindName('OpenWindowsUpdateButton').Add_Click({
+    try { Start-Process -FilePath 'ms-settings:windowsupdate' }
+    catch { $statusText.Text = 'Windows Update ayarları açılamadı: ' + $_.Exception.Message }
+})
+$window.FindName('OpenStorageSettingsButton').Add_Click({
+    try { Start-Process -FilePath 'ms-settings:storagesense' }
+    catch { $statusText.Text = 'Depolama ayarları açılamadı: ' + $_.Exception.Message }
+})
+$window.FindName('OpenDeviceManagerButton').Add_Click({
+    try { Start-Process -FilePath 'devmgmt.msc' }
+    catch { $statusText.Text = 'Aygıt Yöneticisi açılamadı: ' + $_.Exception.Message }
+})
+$window.FindName('OpenEventViewerButton').Add_Click({
+    try { Start-Process -FilePath 'eventvwr.msc' }
+    catch { $statusText.Text = 'Olay Görüntüleyicisi açılamadı: ' + $_.Exception.Message }
 })
 $window.FindName('ExportButton').Add_Click({
     $dialog = New-Object Microsoft.Win32.SaveFileDialog

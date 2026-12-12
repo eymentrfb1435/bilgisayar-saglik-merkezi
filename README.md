@@ -8,12 +8,16 @@ Windows için kurulum gerektirmeyen masaüstü uygulaması.
 
 ## Neler gösterir?
 
-- Windows sürümü, cihaz modeli, işlemci, bellek modülleri, grafik birimleri, fiziksel diskler ve bölümler, anakart/BIOS, pil ve etkin ağ bağdaştırıcıları.
+- Windows sürümü, cihaz modeli, işlemci, bellek modülleri, grafik birimleri, fiziksel diskler ve bölümler, anakart/BIOS, pil ve etkin ağ bağdaştırıcıları; IPv4, ağ geçidi, DNS ve bağlantı hızı.
+- Windows Update'in anlık hizmet durumları ve Windows'un listelediği en son KB düzeltmesi; tek tıkla Windows Update ayarlarını açma bağlantısı. KB listesi tüm güncelleme geçmişini kapsamayabilir.
+- Sağlık bulgularından Depolama ayarlarına, aygıt bulgularından Aygıt Yöneticisi'ne, hata kayıtlarından Olay Görüntüleyicisi'ne hızlı geçiş.
 - Tarama anındaki işlemci yükü ve bellek kullanımı; düşük boş alan uyarıları ve Windows Storage sağlayıcısı sunuyorsa disk sağlık durumu.
-- Son 14 gün içindeki Sistem ve Uygulama günlüklerinde en az 3 defa görünen kritik/hata grupları (günlük başına en fazla 2.000 kayıt).
+- Aygıt Yöneticisi'nin bildirdiği takılı aygıt hata kodları ve güvenli sürücü inceleme adımları.
+- Son 14 gün içindeki Sistem, Uygulama ve etkinse Windows Update günlüklerinde en az 3 defa görünen kritik/hata grupları (günlük başına en fazla 2.000 kayıt).
 - Sık rastlanan hata türleri için güvenli, adım adım inceleme önerileri.
 - Windows Defender Güvenlik Duvarı'nın etki alanı, özel ve genel profil durumları, gelen/giden varsayılan davranışları ve etkin ağ türü.
 - Windows Defender Antivirus durumu, gerçek zamanlı koruma, güvenlik tanımı yaşı ve son hızlı tarama bilgisi (Windows tarafından paylaşılırsa).
-- Sistem özellikleri, sağlık bulguları, hata kayıtları ve koruma durumu için dışa aktarılabilir metin raporu.
+- Sistem özellikleri, sağlık bulguları, aygıt sorunları, hata kayıtları ve koruma durumu için dışa aktarılabilir metin raporu.
+- Raporlarda bilgisayar adı, ağ adı, IP/MAC adresleri ve ham olay iletileri varsayılan olarak gizlenir; dışa aktarmadan önce isteğe bağlı olarak eklenebilir.
 
 Uygulama bilgisayarda otomatik değişiklik yapmaz; güvenlik duvarı ve Defender durumunu yalnızca okur. Donanım sıcaklığı ölçmez ve kesin arıza teşhisi koymaz. Anlık CPU/RAM ölçümleri kısa süreli örneklerdir. Windows'un, güvenlik sağlayıcısının veya üreticinin paylaşmadığı bilgiler görünmeyebilir. Günlükler yoğun olduğunda olay kaydı sayısı sınırlıdır.
