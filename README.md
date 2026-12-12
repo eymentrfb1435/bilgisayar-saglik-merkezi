@@ -27,3 +27,7 @@ Windows için kurulum gerektirmeyen masaüstü uygulaması.
 - Raporlarda bilgisayar adı, ağ adı, IP/MAC adresleri ve ham olay iletileri varsayılan olarak gizlenir; dışa aktarmadan önce isteğe bağlı olarak eklenebilir.
 
 Uygulama bilgisayarda otomatik değişiklik yapmaz; güvenlik duvarı ve Defender durumunu yalnızca okur. Donanım sıcaklığı ölçmez ve kesin arıza teşhisi koymaz. Anlık CPU/RAM ölçümleri kısa süreli örneklerdir. Windows'un, güvenlik sağlayıcısının veya üreticinin paylaşmadığı bilgiler görünmeyebilir. Günlükler yoğun olduğunda olay kaydı sayısı sınırlıdır.
+
+## Ders Planlayıcısı
+
+Kurulumsuz ders çalışma masaüstü uygulamasını `BaslatDersPlani.bat` dosyasına çift tıklayarak açabilirsiniz. Kullanım bilgileri için [`README-DersPlani.md`](README-DersPlani.md) dosyasına bakın.
