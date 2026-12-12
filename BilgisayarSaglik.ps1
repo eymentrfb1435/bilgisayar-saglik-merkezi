@@ -106,7 +106,11 @@ $xaml = @'
             <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
               <TextBlock Text="Bu taramada öne çıkanlar" FontSize="19" FontWeight="Bold" Foreground="#F2F5FF"/>
               <TextBlock Text="Disk alanı, bellek, Windows Defender, güvenlik duvarı ve tekrarlayan olay kayıtlarından oluşturulan açıklayıcı bulgular. Anlık kullanım değerleri kısa süreli ölçümdür." TextWrapping="Wrap" Foreground="#91A0BD" Margin="0,6,0,0"/>
-              <Button x:Name="OpenStorageSettingsButton" Content="Depolama ayarlarını aç" HorizontalAlignment="Left" Margin="0,10,0,0" Background="#233354"/>
+              <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                <Button x:Name="OpenStorageSettingsButton" Content="Depolama ayarlarını aç" Background="#233354"/>
+                <Button x:Name="OpenStartupSettingsButton" Content="Başlangıç uygulamaları" Background="#233354"/>
+                <Button x:Name="CreateBatteryReportButton" Content="Pil raporu oluştur" IsEnabled="False" ToolTip="Windows'un pil kullanım raporunu seçtiğiniz konuma kaydeder." Background="#233354" Margin="0"/>
+              </StackPanel>
             </StackPanel>
             <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="HealthStack"/></ScrollViewer>
           </DockPanel>
@@ -132,7 +136,8 @@ $xaml = @'
               <TextBlock Text="Sistem, Uygulama ve Windows Update kayıt günlüğü kullanılabiliyorsa buradaki kritik/hata olayları taranır (günlük başına en fazla 2.000 kayıt). Aynı kaynak, olay kodu ve günlükte en az 3 kez görülenler listelenir. Bu uygulama bilgisayarınızda otomatik değişiklik yapmaz." TextWrapping="Wrap" Foreground="#91A0BD" Margin="0,6,0,0"/>
               <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
                 <Button x:Name="OpenWindowsUpdateButton" Content="Windows Update ayarlarını aç" Background="#233354"/>
-                <Button x:Name="OpenEventViewerButton" Content="Olay Görüntüleyicisi'ni aç" Background="#233354" Margin="0"/>
+                <Button x:Name="OpenEventViewerButton" Content="Olay Görüntüleyicisi'ni aç" Background="#233354"/>
+                <Button x:Name="OpenReliabilityMonitorButton" Content="Güvenilirlik Geçmişi" Background="#233354" Margin="0"/>
               </StackPanel>
             </StackPanel>
             <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="IssuesStack"/></ScrollViewer>
@@ -154,6 +159,8 @@ $xaml = @'
                   <Button x:Name="OpenFirewallButton" Content="Güvenlik duvarı ayarları" Background="#233354" Margin="0"/>
                 </StackPanel>
               </Grid>
+              <Button x:Name="OpenEncryptionSettingsButton" Content="Cihaz şifreleme ayarlarını aç" HorizontalAlignment="Left" Margin="0,10,0,0" Background="#233354"/>
+              <Button x:Name="OpenTpmButton" Content="TPM yönetimini aç" HorizontalAlignment="Left" Margin="0,8,0,0" Background="#233354"/>
               <TextBlock Text="Bu denetim yalnızca okuma yapar. Koruma veya kural ayarları değiştirilmez. Windows Güvenliği ayrıntılı koruma durumunu, Güvenlik Duvarı ayarları ise profil ilkelerini açar." TextWrapping="Wrap" Foreground="#91A0BD" Margin="0,12,0,0"/>
             </StackPanel>
             <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="FirewallStack"/></ScrollViewer>
@@ -167,10 +174,12 @@ $xaml = @'
               <TextBlock Text="Sorunu güvenle çözmeye başlayın" FontSize="21" FontWeight="Bold" Foreground="#F2F5FF"/>
               <TextBlock Text="Her hata kartında olası nedenler ve adım adım öneriler bulunur. Önce önemli dosyalarınızı yedekleyin; BIOS, sürücü veya disk işlemlerinde bilgisayar üreticinizin yönergelerini izleyin. Donanım arızası şüphesinde teknik destek alın." TextWrapping="Wrap" FontSize="14" Foreground="#B2BED4" Margin="0,10,0,22"/>
               <TextBlock Text="Bu sürümün okuyabildikleri" FontSize="16" FontWeight="Bold" Foreground="#EAF0FF"/>
-              <TextBlock Text="Windows CIM/WMI üzerinden işletim sistemi, cihaz modeli, işlemci, bellek modülleri, grafik birimleri, diskler, anakart, BIOS, pil, ağ bağdaştırıcıları, IP yapılandırması, ağ geçidi ve DNS bilgilerini gösterir. Ayrıca listelenen son KB düzeltmesini ve Windows Update hizmetlerinin anlık durumunu gösterir. KB listesi tüm güncelleme geçmişini kapsamayabilir. Erişim izni olmayan veya üretici tarafından paylaşılmayan alanlar boş görünebilir." TextWrapping="Wrap" FontSize="14" Foreground="#B2BED4" Margin="0,8,0,18"/>
+              <TextBlock Text="Windows CIM/WMI üzerinden işletim sistemi, cihaz modeli, işlemci, bellek modülleri, grafik birimleri, diskler, anakart, BIOS, pil, ağ bağdaştırıcıları, başlangıç kayıtları, IP yapılandırması, ağ geçidi ve DNS bilgilerini gösterir. Ayrıca listelenen son KB düzeltmesini, Windows Update hizmetlerini, BitLocker birimlerini, TPM'yi ve erişilebilirse Güvenli Önyükleme durumunu gösterir. Gizli anahtarlar ekranda veya raporda gösterilmez. KB listesi tüm güncelleme geçmişini kapsamayabilir. Erişim izni olmayan veya üretici tarafından paylaşılmayan alanlar boş görünebilir." TextWrapping="Wrap" FontSize="14" Foreground="#B2BED4" Margin="0,8,0,18"/>
               <TextBlock Text="Hata taraması, Sistem ve Uygulama günlüklerinin ve etkinse Windows Update günlüğünün son 14 gündeki kritik/hata kayıtlarını kullanır; her günlükten en fazla 2.000 kayıt alınır. Donanım ölçümleri (sıcaklık gibi) bu sürümde okunmaz; bu nedenle uygulama tek başına arıza teşhisi koymaz." TextWrapping="Wrap" FontSize="14" Foreground="#B2BED4"/>
               <TextBlock Text="Aygıt sorunları sekmesi, Windows Aygıt Yöneticisi hata kodlarını okur. Bilerek devre dışı bırakılan veya bağlı olmayan aygıtlar sorun listesine eklenmez. Sürücü önerileri üreticinin resmî kaynaklarına yönlendirir." TextWrapping="Wrap" FontSize="14" Foreground="#B2BED4" Margin="0,18,0,0"/>
               <TextBlock Text="Rapor dışa aktarımında bilgisayar adı, ağ adı, IP/MAC adresleri ve ham olay iletileri varsayılan olarak gizlenir. Bunları rapora eklemek için üstteki seçeneği işaretleyin." TextWrapping="Wrap" FontSize="14" Foreground="#B2BED4" Margin="0,18,0,0"/>
+              <TextBlock Text="Pil raporu, Windows'un topladığı pil kapasitesi ve kullanım geçmişini gösterir. Raporu yalnızca ilgili düğmeye bastığınızda ve kaydetme konumunu seçtiğinizde üretir; dosya paylaşılmadan önce içeriğini gözden geçirin." TextWrapping="Wrap" FontSize="14" Foreground="#B2BED4" Margin="0,18,0,0"/>
+              <TextBlock Text="Başlangıç, BitLocker ve TPM durumları yalnızca okunur. Güvenli Önyükleme denetimi yönetici izni gerektirebilir; izin veya UEFI desteği yoksa sonuç okunamadı olarak görünür. Windows'un başlangıç ayarları etkin/devre dışı durumunu gösterir. Kurtarma anahtarları ve TPM kimlik doğrulama değerleri ekranda gösterilmez." TextWrapping="Wrap" FontSize="14" Foreground="#B2BED4" Margin="0,18,0,0"/>
               <TextBlock Text="Koruma sekmesi, Windows Defender Antivirus durumu ile Güvenlik Duvarı'nın etki alanı, özel ve genel profillerini, varsayılan trafik davranışını ve etkin ağ türünü okur. Ayar değiştirmez; Windows ayarları bağlantısı yerleşik denetim panelini açar." TextWrapping="Wrap" FontSize="14" Foreground="#B2BED4" Margin="0,18,0,0"/>
             </StackPanel>
           </ScrollViewer>
@@ -189,6 +198,7 @@ $ramSummary = $window.FindName('RamSummary')
 $gpuSummary = $window.FindName('GpuSummary')
 $issueSummary = $window.FindName('IssueSummary')
 $statusText = $window.FindName('StatusText')
+$batteryReportButton = $window.FindName('CreateBatteryReportButton')
 $specsLeft = $window.FindName('SpecsLeft')
 $specsRight = $window.FindName('SpecsRight')
 $issuesStack = $window.FindName('IssuesStack')
@@ -277,6 +287,36 @@ function Get-ComputerSpecs {
     $storageHealth = @()
     try { $storageHealth = @(Get-PhysicalDisk -ErrorAction Stop) } catch { $storageHealth = @() }
     $batteries = @(Get-CimInstance Win32_Battery -ErrorAction SilentlyContinue)
+    $bitLockerVolumes = @()
+    $bitLockerAvailable = $false
+    try { $bitLockerVolumes = @(Get-BitLockerVolume -ErrorAction Stop | Where-Object { $_.MountPoint }); $bitLockerAvailable = $true } catch { $bitLockerVolumes = @() }
+    $startupCommands = @()
+    $startupAvailable = $false
+    try { $startupCommands = @(Get-CimInstance -ClassName Win32_StartupCommand -ErrorAction Stop); $startupAvailable = $true } catch { $startupCommands = @() }
+    $tpmStatus = $null
+    try {
+        $tpm = Get-Tpm -ErrorAction Stop | Select-Object -Property TpmPresent, TpmReady, TpmEnabled, TpmActivated
+        $tpmStatus = [pscustomobject]@{
+            Available = $true
+            Present = [bool]$tpm.TpmPresent
+            Ready = [bool]$tpm.TpmReady
+            Enabled = [bool]$tpm.TpmEnabled
+            Activated = [bool]$tpm.TpmActivated
+        }
+    }
+    catch { $tpmStatus = [pscustomobject]@{ Available = $false; Present = $false; Ready = $false; Enabled = $false; Activated = $false } }
+    $secureBootAvailable = $false
+    $secureBootEnabled = $null
+    $secureBootSummary = 'Yönetici izni olmadan okunamadı veya UEFI desteklenmiyor.'
+    try {
+        $secureBootEnabled = [bool](Confirm-SecureBootUEFI -ErrorAction Stop)
+        $secureBootAvailable = $true
+        $secureBootSummary = if ($secureBootEnabled) { 'Açık' } else { 'Kapalı' }
+    }
+    catch {
+        if ($_.Exception.Message -match 'denied|privileges|izin') { $secureBootSummary = 'Yönetici izni gerekli olabilir.' }
+        else { $secureBootSummary = 'UEFI/BIOS desteği yok veya durum okunamadı.' }
+    }
     $latestQuickFix = $null
     try { $latestQuickFix = Get-HotFix -ErrorAction Stop | Where-Object { $_.InstalledOn } | Sort-Object { [datetime]$_.InstalledOn } -Descending | Select-Object -First 1 } catch { $latestQuickFix = $null }
     $updateServiceRows = @()
@@ -352,6 +392,28 @@ function Get-ComputerSpecs {
         '{0} · IP: {1} · Ağ geçidi: {2} · DNS: {3}' -f $_.InterfaceAlias, $addresses, $gateways, $dnsServers
     })
     $activeLinkRows = @($activeNetAdapters | ForEach-Object { '{0} · {1}' -f $_.Name, $_.LinkSpeed })
+    $startupNameRows = @($startupCommands | ForEach-Object {
+        $entryName = ([string]$_.Name).Trim().Trim('"')
+        if ($entryName -match '^(.+?\.(?:exe|cmd|bat|vbs|js))(?:\s|$)') { $entryName = $Matches[1] }
+        $shortName = [System.IO.Path]::GetFileName($entryName)
+        if ([string]::IsNullOrWhiteSpace($shortName)) { $shortName = 'Adı belirtilmeyen giriş' }
+        [System.IO.Path]::GetFileNameWithoutExtension($shortName)
+    } | Where-Object { $_ } | Sort-Object -Unique | Select-Object -First 30)
+    $bitLockerRows = @($bitLockerVolumes | ForEach-Object {
+        $volumeState = switch ([string]$_.VolumeStatus) {
+            'FullyEncrypted' { 'Şifreli' }
+            'FullyDecrypted' { 'Şifreleme kapalı' }
+            'EncryptionInProgress' { 'Şifreleniyor' }
+            'DecryptionInProgress' { 'Şifre çözülüyor' }
+            default { [string]$_.VolumeStatus }
+        }
+        $protectionState = switch ([string]$_.ProtectionStatus) {
+            'On' { 'Koruma açık' }
+            'Off' { 'Koruma kapalı' }
+            default { 'Koruma durumu bilinmiyor' }
+        }
+        '{0} · {1} · {2} · %{3:N0}' -f $_.MountPoint, $volumeState, $protectionState, [double]$_.EncryptionPercentage
+    })
     $uptime = (Get-Date) - $os.LastBootUpTime
     $systemName = (@($computer.Manufacturer, $computer.Model) | Where-Object { $_ -and $_.Trim() -ne '' }) -join ' '
     if ([string]::IsNullOrWhiteSpace($systemName)) { $systemName = $env:COMPUTERNAME }
@@ -404,6 +466,20 @@ function Get-ComputerSpecs {
             'Güncelleme hizmetleri' = (Join-Values $updateServiceRows)
             'Kapsam' = 'KB listesi tüm Windows Update geçmişini kapsamayabilir; güncel durumu Ayarlar > Windows Update bölümünden doğrulayın.'
         }
+        'Başlangıç uygulamaları' = [ordered]@{
+            'Windows kayıt sayısı' = if ($startupAvailable) { [string]$startupCommands.Count } else { 'Okunamadı' }
+            'Uygulama adları' = if ($startupAvailable) { Join-Values $startupNameRows } else { 'Windows başlangıç kayıtları bu oturumda okunamadı.' }
+            'Not' = 'Başlangıç uygulamaları ayarlarında etkinlik durumunu kontrol edin; uygulama hiçbir girdiyi kapatmaz.'
+        }
+        'Sürücü şifrelemesi' = [ordered]@{
+            'BitLocker durumu' = if ($bitLockerAvailable -and $bitLockerRows.Count -gt 0) { Join-Values $bitLockerRows } elseif ($bitLockerAvailable) { 'Listelenecek şifreleme birimi yok.' } else { 'Bilgi okunamadı veya bu Windows sürümünde kullanılamıyor.' }
+            'Güvenlik' = 'Kurtarma anahtarları hiçbir ekranda veya raporda gösterilmez.'
+        }
+        'Platform güvenliği' = [ordered]@{
+            'TPM' = if ($tpmStatus.Available -and $tpmStatus.Present) { 'Mevcut · hazır: {0} · etkin: {1} · başlatılmış: {2}' -f $tpmStatus.Ready, $tpmStatus.Enabled, $tpmStatus.Activated } elseif ($tpmStatus.Available) { 'TPM bulunamadı' } else { 'TPM bilgisi okunamadı' }
+            'Güvenli Önyükleme' = $secureBootSummary
+            'Kapsam' = 'TPM kimlik doğrulama bilgileri ve kurtarma anahtarları gösterilmez.'
+        }
     }
     return @{
         Specs = $specs
@@ -415,6 +491,14 @@ function Get-ComputerSpecs {
         Volumes = $volumeDetails
         StorageHealth = @($storageHealth)
         NetworkConfigurations = $networkConfigurationRows
+        BatteryDetected = ($batteries.Count -gt 0)
+        StartupAvailable = $startupAvailable
+        StartupCount = $startupCommands.Count
+        BitLockerAvailable = $bitLockerAvailable
+        BitLockerVolumes = @($bitLockerVolumes)
+        TpmStatus = $tpmStatus
+        SecureBootAvailable = $secureBootAvailable
+        SecureBootEnabled = $secureBootEnabled
     }
 }
 
@@ -603,6 +687,18 @@ function Get-HealthFindings {
         $unhealthyDisks = @($Snapshot.StorageHealth | Where-Object { [string]$_.HealthStatus -in @('Warning', 'Unhealthy') })
         foreach ($disk in $unhealthyDisks) {
             Add-HealthFinding -List $findings -Severity 'Önemli' -Title ('Depolama aygıtı durum bildiriyor: {0}' -f $disk.FriendlyName) -Detail ('Windows Storage sağlık durumu: {0} · çalışma: {1}' -f $disk.HealthStatus, (Join-Values @($disk.OperationalStatus))) -Advice 'Önemli dosyaları yedekleyin. Disk üreticisinin tanılama aracını kullanın veya teknik destek alın; Windows raporu tek başına kesin donanım teşhisi değildir.'
+        }
+        if ($Snapshot.BitLockerAvailable) {
+            $systemVolume = @($Snapshot.BitLockerVolumes | Where-Object { [string]$_.VolumeType -eq 'OperatingSystem' } | Select-Object -First 1)
+            if ($systemVolume.Count -gt 0 -and [string]$systemVolume[0].ProtectionStatus -ne 'On') {
+                Add-HealthFinding -List $findings -Severity 'Bilgi' -Title 'Windows sürücüsünde BitLocker koruması etkin görünmüyor' -Detail ('Durum: {0} · koruma: {1}.' -f $systemVolume[0].VolumeStatus, $systemVolume[0].ProtectionStatus) -Advice 'Bu durum bazı cihaz ve Windows sürümlerinde beklenen olabilir. Şifreleme gerekiyorsa kurtarma anahtarınızı güvenli biçimde yedekledikten sonra Windows Ayarları veya cihaz yöneticinizden doğrulayın; uygulama ayar değiştirmez.'
+            }
+        }
+        if ($Snapshot.TpmStatus -and $Snapshot.TpmStatus.Available -and $Snapshot.TpmStatus.Present -and -not $Snapshot.TpmStatus.Ready) {
+            Add-HealthFinding -List $findings -Severity 'Bilgi' -Title 'TPM hazır görünmüyor' -Detail ('TPM mevcut: Evet · hazır: {0} · etkin: {1}.' -f $Snapshot.TpmStatus.Ready, $Snapshot.TpmStatus.Enabled) -Advice 'Cihaz üreticisinin yönergeleri veya BT yöneticinizle doğrulayın. TPM temizleme veya sıfırlama işlemi yapmayın; uygulama TPM ayarlarını değiştirmez.'
+        }
+        if ($Snapshot.SecureBootAvailable -and -not $Snapshot.SecureBootEnabled) {
+            Add-HealthFinding -List $findings -Severity 'Bilgi' -Title 'Güvenli Önyükleme kapalı' -Detail 'UEFI durumu Windows tarafından kapalı olarak bildirildi.' -Advice 'Cihaz üreticisinin yönergelerini ve Windows Güvenliği durumunu kontrol edin. Firmware ayarlarını değiştirmeden önce önemli verileri yedekleyin; uygulama BIOS/UEFI ayarlarını değiştirmez.'
         }
     }
 
@@ -1030,6 +1126,7 @@ function Start-Scan {
         $result = Get-ComputerSpecs
         $script:computerSnapshot = $result
         $script:computerSpecs = $result.Specs
+        $batteryReportButton.IsEnabled = [bool]$result.BatteryDetected
         $cpuSummary.Text = $result.Cpu + "`nAnlık yük: " + $result.CpuLoad
         $ramSummary.Text = $result.Ram
         $gpuSummary.Text = $result.Gpu
@@ -1037,6 +1134,7 @@ function Start-Scan {
     catch {
         $script:computerSnapshot = $null
         $script:computerSpecs = [ordered]@{ 'Okuma hatası' = [ordered]@{ 'Ayrıntı' = $_.Exception.Message } }
+        $batteryReportButton.IsEnabled = $false
         $cpuSummary.Text = 'Bilgi okunamadı'
         $ramSummary.Text = 'Bilgi okunamadı'
         $gpuSummary.Text = 'Bilgi okunamadı'
@@ -1085,6 +1183,14 @@ $window.FindName('OpenFirewallButton').Add_Click({
     try { Start-Process -FilePath 'control.exe' -ArgumentList 'firewall.cpl' }
     catch { $statusText.Text = 'Windows Güvenlik Duvarı açılamadı: ' + $_.Exception.Message }
 })
+$window.FindName('OpenEncryptionSettingsButton').Add_Click({
+    try { Start-Process -FilePath 'ms-settings:deviceencryption' }
+    catch { $statusText.Text = 'Cihaz şifreleme ayarları açılamadı: ' + $_.Exception.Message }
+})
+$window.FindName('OpenTpmButton').Add_Click({
+    try { Start-Process -FilePath 'tpm.msc' }
+    catch { $statusText.Text = 'TPM yönetimi açılamadı: ' + $_.Exception.Message }
+})
 $window.FindName('OpenWindowsUpdateButton').Add_Click({
     try { Start-Process -FilePath 'ms-settings:windowsupdate' }
     catch { $statusText.Text = 'Windows Update ayarları açılamadı: ' + $_.Exception.Message }
@@ -1093,6 +1199,10 @@ $window.FindName('OpenStorageSettingsButton').Add_Click({
     try { Start-Process -FilePath 'ms-settings:storagesense' }
     catch { $statusText.Text = 'Depolama ayarları açılamadı: ' + $_.Exception.Message }
 })
+$window.FindName('OpenStartupSettingsButton').Add_Click({
+    try { Start-Process -FilePath 'ms-settings:startupapps' }
+    catch { $statusText.Text = 'Başlangıç uygulamaları ayarları açılamadı: ' + $_.Exception.Message }
+})
 $window.FindName('OpenDeviceManagerButton').Add_Click({
     try { Start-Process -FilePath 'devmgmt.msc' }
     catch { $statusText.Text = 'Aygıt Yöneticisi açılamadı: ' + $_.Exception.Message }
@@ -1100,6 +1210,29 @@ $window.FindName('OpenDeviceManagerButton').Add_Click({
 $window.FindName('OpenEventViewerButton').Add_Click({
     try { Start-Process -FilePath 'eventvwr.msc' }
     catch { $statusText.Text = 'Olay Görüntüleyicisi açılamadı: ' + $_.Exception.Message }
+})
+$window.FindName('OpenReliabilityMonitorButton').Add_Click({
+    try { Start-Process -FilePath 'perfmon.exe' -ArgumentList '/rel' }
+    catch { $statusText.Text = 'Güvenilirlik Geçmişi açılamadı: ' + $_.Exception.Message }
+})
+$batteryReportButton.Add_Click({
+    $dialog = New-Object Microsoft.Win32.SaveFileDialog
+    $dialog.Title = 'Pil raporunu kaydet'
+    $dialog.Filter = 'HTML raporu (*.html)|*.html'
+    $dialog.DefaultExt = '.html'
+    $dialog.AddExtension = $true
+    $dialog.OverwritePrompt = $true
+    $dialog.FileName = 'Pil-Raporu-{0}.html' -f (Get-Date -Format 'yyyyMMdd-HHmm')
+    if ($dialog.ShowDialog() -eq $true) {
+        try {
+            $arguments = '/batteryreport /output "{0}"' -f $dialog.FileName
+            $process = Start-Process -FilePath 'powercfg.exe' -ArgumentList $arguments -PassThru -Wait -WindowStyle Hidden
+            if ($process.ExitCode -ne 0 -or -not (Test-Path -LiteralPath $dialog.FileName)) { throw ('powercfg raporu oluşturamadı (kod {0}).' -f $process.ExitCode) }
+            Start-Process -FilePath $dialog.FileName
+            $statusText.Text = 'Pil raporu oluşturuldu: ' + $dialog.FileName
+        }
+        catch { $statusText.Text = 'Pil raporu oluşturulamadı: ' + $_.Exception.Message }
+    }
 })
 $window.FindName('ExportButton').Add_Click({
     $dialog = New-Object Microsoft.Win32.SaveFileDialog
