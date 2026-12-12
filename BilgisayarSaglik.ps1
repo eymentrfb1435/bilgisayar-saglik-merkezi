@@ -220,6 +220,7 @@ $script:healthFindings = @()
 $script:processOverview = $null
 $script:deviceOverview = $null
 $script:lastScan = Get-Date
+$script:scanInProgress = $false
 
 function Format-SizeGB {
     param([double]$Bytes)
@@ -1222,60 +1223,73 @@ function New-ReportText {
 }
 
 function Start-Scan {
+    if ($script:scanInProgress) { return }
+    $scanButton = $window.FindName('RefreshButton')
+    $script:scanInProgress = $true
+    if ($scanButton) { $scanButton.IsEnabled = $false }
     $statusText.Text = 'Sistem, aygıt, ağ, güncelleme ve koruma bilgileri okunuyor…'
     $window.Cursor = [System.Windows.Input.Cursors]::Wait
     try {
-        $result = Get-ComputerSpecs
-        $script:computerSnapshot = $result
-        $script:computerSpecs = $result.Specs
-        $batteryReportButton.IsEnabled = [bool]$result.BatteryDetected
-        $cpuSummary.Text = $result.Cpu + "`nAnlık yük: " + $result.CpuLoad
-        $ramSummary.Text = $result.Ram
-        $gpuSummary.Text = $result.Gpu
-    }
-    catch {
-        $script:computerSnapshot = $null
-        $script:computerSpecs = [ordered]@{ 'Okuma hatası' = [ordered]@{ 'Ayrıntı' = $_.Exception.Message } }
-        $batteryReportButton.IsEnabled = $false
-        $cpuSummary.Text = 'Bilgi okunamadı'
-        $ramSummary.Text = 'Bilgi okunamadı'
-        $gpuSummary.Text = 'Bilgi okunamadı'
-    }
-    try {
-        $diagnostics = Get-RecurringIssues
-        $script:recurringIssues = @($diagnostics.Items)
-        $criticalGroups = @($script:recurringIssues | Where-Object { $_.Severity -eq 'Kritik' }).Count
-        $issueSummary.Text = if ($script:recurringIssues.Count -eq 0) { 'Tekrarlayan hata bulunmadı' } elseif ($criticalGroups -gt 0) { '{0} grup · {1} kritik' -f $script:recurringIssues.Count, $criticalGroups } else { '{0} hata grubu bulundu' -f $script:recurringIssues.Count }
-        if ($diagnostics.ReadErrors.Count -gt 0) {
-            $script:recurringIssues = @($script:recurringIssues)
-            $statusText.Text = 'Tarama tamamlandı. Okunamayan günlükler: ' + ($diagnostics.ReadErrors -join ', ')
+        try {
+            $result = Get-ComputerSpecs
+            $script:computerSnapshot = $result
+            $script:computerSpecs = $result.Specs
+            $batteryReportButton.IsEnabled = [bool]$result.BatteryDetected
+            $cpuSummary.Text = $result.Cpu + "`nAnlık yük: " + $result.CpuLoad
+            $ramSummary.Text = $result.Ram
+            $gpuSummary.Text = $result.Gpu
         }
-        else { $statusText.Text = 'Son tarama: {0:dd.MM.yyyy HH:mm} · Son 14 gün incelendi' -f (Get-Date) }
+        catch {
+            $script:computerSnapshot = $null
+            $script:computerSpecs = [ordered]@{ 'Okuma hatası' = [ordered]@{ 'Ayrıntı' = $_.Exception.Message } }
+            $batteryReportButton.IsEnabled = $false
+            $cpuSummary.Text = 'Bilgi okunamadı'
+            $ramSummary.Text = 'Bilgi okunamadı'
+            $gpuSummary.Text = 'Bilgi okunamadı'
+        }
+        try {
+            $diagnostics = Get-RecurringIssues
+            $script:recurringIssues = @($diagnostics.Items)
+            $criticalGroups = @($script:recurringIssues | Where-Object { $_.Severity -eq 'Kritik' }).Count
+            $issueSummary.Text = if ($script:recurringIssues.Count -eq 0) { 'Tekrarlayan hata bulunmadı' } elseif ($criticalGroups -gt 0) { '{0} grup · {1} kritik' -f $script:recurringIssues.Count, $criticalGroups } else { '{0} hata grubu bulundu' -f $script:recurringIssues.Count }
+            if ($diagnostics.ReadErrors.Count -gt 0) {
+                $script:recurringIssues = @($script:recurringIssues)
+                $statusText.Text = 'Tarama tamamlandı. Okunamayan günlükler: ' + ($diagnostics.ReadErrors -join ', ')
+            }
+            else { $statusText.Text = 'Son tarama: {0:dd.MM.yyyy HH:mm} · Son 14 gün incelendi' -f (Get-Date) }
+        }
+        catch {
+            $script:recurringIssues = @()
+            $issueSummary.Text = 'Hata günlükleri okunamadı'
+            $statusText.Text = 'Windows olay günlükleri okunamadı: ' + $_.Exception.Message
+        }
+        $script:firewallOverview = Get-FirewallOverview
+        $script:defenderOverview = Get-DefenderOverview
+        $script:remoteAccessOverview = Get-RemoteAccessOverview
+        $script:deviceOverview = Get-DeviceOverview
+        $script:processOverview = Get-ProcessOverview
+        try {
+            $script:healthFindings = @(Get-HealthFindings -Snapshot $script:computerSnapshot -Firewall $script:firewallOverview -Defender $script:defenderOverview -Devices $script:deviceOverview -RemoteAccess $script:remoteAccessOverview -Issues $script:recurringIssues)
+        }
+        catch {
+            $script:healthFindings = @([pscustomobject]@{
+                Severity = 'Bilgi'
+                Title = 'Sağlık özeti oluşturulamadı'
+                Detail = $_.Exception.Message
+                Advice = 'Özellik ve Koruma sekmelerindeki doğrudan ölçümlere bakın.'
+            })
+        }
+        $script:lastScan = Get-Date
+        Update-Interface
     }
     catch {
-        $script:recurringIssues = @()
-        $issueSummary.Text = 'Hata günlükleri okunamadı'
-        $statusText.Text = 'Windows olay günlükleri okunamadı: ' + $_.Exception.Message
+        $statusText.Text = 'Tarama tamamlanamadı: ' + $_.Exception.Message
     }
-    $script:firewallOverview = Get-FirewallOverview
-    $script:defenderOverview = Get-DefenderOverview
-    $script:remoteAccessOverview = Get-RemoteAccessOverview
-    $script:deviceOverview = Get-DeviceOverview
-    $script:processOverview = Get-ProcessOverview
-    try {
-        $script:healthFindings = @(Get-HealthFindings -Snapshot $script:computerSnapshot -Firewall $script:firewallOverview -Defender $script:defenderOverview -Devices $script:deviceOverview -RemoteAccess $script:remoteAccessOverview -Issues $script:recurringIssues)
+    finally {
+        $window.Cursor = [System.Windows.Input.Cursors]::Arrow
+        $script:scanInProgress = $false
+        if ($scanButton) { $scanButton.IsEnabled = $true }
     }
-    catch {
-        $script:healthFindings = @([pscustomobject]@{
-            Severity = 'Bilgi'
-            Title = 'Sağlık özeti oluşturulamadı'
-            Detail = $_.Exception.Message
-            Advice = 'Özellik ve Koruma sekmelerindeki doğrudan ölçümlere bakın.'
-        })
-    }
-    $script:lastScan = Get-Date
-    Update-Interface
-    $window.Cursor = [System.Windows.Input.Cursors]::Arrow
 }
 
 $window.FindName('RefreshButton').Add_Click({ Start-Scan })
