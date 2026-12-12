@@ -105,14 +105,17 @@ $xaml = @'
           <DockPanel>
             <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
               <TextBlock Text="Bu taramada öne çıkanlar" FontSize="19" FontWeight="Bold" Foreground="#F2F5FF"/>
-              <TextBlock Text="Disk alanı, bellek, Windows Defender, güvenlik duvarı ve tekrarlayan olay kayıtlarından oluşturulan açıklayıcı bulgular. Anlık kullanım değerleri kısa süreli ölçümdür." TextWrapping="Wrap" Foreground="#91A0BD" Margin="0,6,0,0"/>
+              <TextBlock Text="Disk alanı, bellek, Windows Defender, güvenlik duvarı ve tekrarlayan olay kayıtlarından oluşturulan bulgular. Aşağıdaki süreç listesi yalnızca tarama anındaki RAM kullanımını gösterir; rapora eklenmez." TextWrapping="Wrap" Foreground="#91A0BD" Margin="0,6,0,0"/>
               <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
                 <Button x:Name="OpenStorageSettingsButton" Content="Depolama ayarlarını aç" Background="#233354"/>
                 <Button x:Name="OpenStartupSettingsButton" Content="Başlangıç uygulamaları" Background="#233354"/>
                 <Button x:Name="CreateBatteryReportButton" Content="Pil raporu oluştur" IsEnabled="False" ToolTip="Windows'un pil kullanım raporunu seçtiğiniz konuma kaydeder." Background="#233354" Margin="0"/>
               </StackPanel>
             </StackPanel>
-            <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="HealthStack"/></ScrollViewer>
+            <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel>
+              <StackPanel x:Name="HealthStack"/>
+              <StackPanel x:Name="ProcessStack"/>
+            </StackPanel></ScrollViewer>
           </DockPanel>
         </Border>
       </TabItem>
@@ -205,6 +208,7 @@ $specsRight = $window.FindName('SpecsRight')
 $issuesStack = $window.FindName('IssuesStack')
 $firewallStack = $window.FindName('FirewallStack')
 $healthStack = $window.FindName('HealthStack')
+$processStack = $window.FindName('ProcessStack')
 $deviceStack = $window.FindName('DeviceStack')
 $script:computerSpecs = [ordered]@{}
 $script:computerSnapshot = $null
@@ -213,6 +217,7 @@ $script:firewallOverview = $null
 $script:defenderOverview = $null
 $script:remoteAccessOverview = $null
 $script:healthFindings = @()
+$script:processOverview = $null
 $script:deviceOverview = $null
 $script:lastScan = Get-Date
 
@@ -501,6 +506,27 @@ function Get-ComputerSpecs {
         TpmStatus = $tpmStatus
         SecureBootAvailable = $secureBootAvailable
         SecureBootEnabled = $secureBootEnabled
+    }
+}
+
+function Get-ProcessOverview {
+    try {
+        $readableProcesses = [System.Collections.Generic.List[object]]::new()
+        foreach ($process in @(Get-Process -ErrorAction Stop)) {
+            try {
+                $readableProcesses.Add([pscustomobject]@{
+                    Name = [string]$process.ProcessName
+                    Id = [int]$process.Id
+                    WorkingSetMB = [math]::Round(([double]$process.WorkingSet64 / 1MB), 1)
+                })
+            }
+            catch { }
+        }
+        $topProcesses = @($readableProcesses | Sort-Object -Property WorkingSetMB -Descending | Select-Object -First 8)
+        return [pscustomobject]@{ Available = $true; Items = $topProcesses; Error = '' }
+    }
+    catch {
+        return [pscustomobject]@{ Available = $false; Items = @(); Error = $_.Exception.Message }
     }
 }
 
@@ -1052,6 +1078,7 @@ function Update-FirewallInterface {
 
 function Update-HealthInterface {
     $healthStack.Children.Clear()
+    $processStack.Children.Clear()
     foreach ($finding in $script:healthFindings) {
         $rows = [ordered]@{
             'Seviye' = $finding.Severity
@@ -1059,6 +1086,16 @@ function Update-HealthInterface {
             'Önerilen adım' = $finding.Advice
         }
         Add-SpecCard -Panel $healthStack -Title $finding.Title -Rows $rows
+    }
+    if ($script:processOverview -and $script:processOverview.Available -and $script:processOverview.Items.Count -gt 0) {
+        $processRows = [ordered]@{}
+        foreach ($process in $script:processOverview.Items) {
+            $processRows[('{0} · PID {1}' -f $process.Name, $process.Id)] = ('{0:N1} MB çalışma belleği' -f $process.WorkingSetMB)
+        }
+        Add-SpecCard -Panel $processStack -Title 'RAM kullanımı en yüksek süreçler' -Rows $processRows
+    }
+    elseif ($script:processOverview -and -not $script:processOverview.Available) {
+        Add-SpecCard -Panel $processStack -Title 'Süreç kullanımı okunamadı' -Rows ([ordered]@{ 'Ayrıntı' = $script:processOverview.Error })
     }
 }
 
@@ -1224,6 +1261,7 @@ function Start-Scan {
     $script:defenderOverview = Get-DefenderOverview
     $script:remoteAccessOverview = Get-RemoteAccessOverview
     $script:deviceOverview = Get-DeviceOverview
+    $script:processOverview = Get-ProcessOverview
     try {
         $script:healthFindings = @(Get-HealthFindings -Snapshot $script:computerSnapshot -Firewall $script:firewallOverview -Defender $script:defenderOverview -Devices $script:deviceOverview -RemoteAccess $script:remoteAccessOverview -Issues $script:recurringIssues)
     }

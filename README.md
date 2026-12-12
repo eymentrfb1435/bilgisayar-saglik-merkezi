@@ -17,6 +17,7 @@ Windows için kurulum gerektirmeyen masaüstü uygulaması.
 - Sağlık bulgularından Depolama ve Başlangıç ayarlarına, aygıt bulgularından Aygıt Yöneticisi'ne, hata kayıtlarından Olay Görüntüleyicisi'ne ve Güvenilirlik Geçmişi'ne hızlı geçiş.
 - Pil algılanan cihazlarda Windows pil kullanım raporunu üretip açma; kaydetme yeri kullanıcı tarafından seçilir.
 - Tarama anındaki işlemci yükü ve bellek kullanımı; düşük boş alan uyarıları ve Windows Storage sağlayıcısı sunuyorsa disk sağlık durumu.
+- Sağlık sekmesinde tarama anında en çok RAM kullanan 8 süreç; PID ve bellek miktarı gösterilir, süreçler kapatılmaz ve bu liste dışa aktarılan rapora girmez.
 - Aygıt Yöneticisi'nin bildirdiği takılı aygıt hata kodları ve güvenli sürücü inceleme adımları.
 - Son 14 gün içindeki Sistem, Uygulama ve etkinse Windows Update günlüklerinde en az 3 defa görünen kritik/hata grupları (günlük başına en fazla 2.000 kayıt).
 - Sık rastlanan hata türleri için güvenli, adım adım inceleme önerileri.
