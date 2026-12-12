@@ -161,6 +161,7 @@ $xaml = @'
               </Grid>
               <Button x:Name="OpenEncryptionSettingsButton" Content="Cihaz şifreleme ayarlarını aç" HorizontalAlignment="Left" Margin="0,10,0,0" Background="#233354"/>
               <Button x:Name="OpenTpmButton" Content="TPM yönetimini aç" HorizontalAlignment="Left" Margin="0,8,0,0" Background="#233354"/>
+              <Button x:Name="OpenRemoteDesktopSettingsButton" Content="Uzak Masaüstü ayarlarını aç" HorizontalAlignment="Left" Margin="0,8,0,0" Background="#233354"/>
               <TextBlock Text="Bu denetim yalnızca okuma yapar. Koruma veya kural ayarları değiştirilmez. Windows Güvenliği ayrıntılı koruma durumunu, Güvenlik Duvarı ayarları ise profil ilkelerini açar." TextWrapping="Wrap" Foreground="#91A0BD" Margin="0,12,0,0"/>
             </StackPanel>
             <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="FirewallStack"/></ScrollViewer>
@@ -180,7 +181,7 @@ $xaml = @'
               <TextBlock Text="Rapor dışa aktarımında bilgisayar adı, ağ adı, IP/MAC adresleri ve ham olay iletileri varsayılan olarak gizlenir. Bunları rapora eklemek için üstteki seçeneği işaretleyin." TextWrapping="Wrap" FontSize="14" Foreground="#B2BED4" Margin="0,18,0,0"/>
               <TextBlock Text="Pil raporu, Windows'un topladığı pil kapasitesi ve kullanım geçmişini gösterir. Raporu yalnızca ilgili düğmeye bastığınızda ve kaydetme konumunu seçtiğinizde üretir; dosya paylaşılmadan önce içeriğini gözden geçirin." TextWrapping="Wrap" FontSize="14" Foreground="#B2BED4" Margin="0,18,0,0"/>
               <TextBlock Text="Başlangıç, BitLocker ve TPM durumları yalnızca okunur. Güvenli Önyükleme denetimi yönetici izni gerektirebilir; izin veya UEFI desteği yoksa sonuç okunamadı olarak görünür. Windows'un başlangıç ayarları etkin/devre dışı durumunu gösterir. Kurtarma anahtarları ve TPM kimlik doğrulama değerleri ekranda gösterilmez." TextWrapping="Wrap" FontSize="14" Foreground="#B2BED4" Margin="0,18,0,0"/>
-              <TextBlock Text="Koruma sekmesi, Windows Defender Antivirus durumu ile Güvenlik Duvarı'nın etki alanı, özel ve genel profillerini, varsayılan trafik davranışını ve etkin ağ türünü okur. Ayar değiştirmez; Windows ayarları bağlantısı yerleşik denetim panelini açar." TextWrapping="Wrap" FontSize="14" Foreground="#B2BED4" Margin="0,18,0,0"/>
+              <TextBlock Text="Koruma sekmesi, Windows Defender Antivirus, Güvenlik Duvarı profilleri ve Uzak Masaüstü'nün yerel bağlantı ayarını okur. Uzak Masaüstü ayarı tek başına dış ağdan erişilebilirlik anlamına gelmez; Windows ilkeleri ve güvenlik duvarı da geçerlidir. Ayar değiştirmez; bağlantılar yerleşik Windows ekranlarını açar." TextWrapping="Wrap" FontSize="14" Foreground="#B2BED4" Margin="0,18,0,0"/>
             </StackPanel>
           </ScrollViewer>
         </Border>
@@ -210,6 +211,7 @@ $script:computerSnapshot = $null
 $script:recurringIssues = @()
 $script:firewallOverview = $null
 $script:defenderOverview = $null
+$script:remoteAccessOverview = $null
 $script:healthFindings = @()
 $script:deviceOverview = $null
 $script:lastScan = Get-Date
@@ -671,8 +673,56 @@ function Add-HealthFinding {
     $List.Add([pscustomobject]@{ Severity = $Severity; Title = $Title; Detail = $Detail; Advice = $Advice })
 }
 
+function Get-RemoteAccessOverview {
+    $rdpEnabled = $null
+    $settingAvailable = $false
+    try {
+        $denyConnections = [int](Get-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server' -Name 'fDenyTSConnections' -ErrorAction Stop).fDenyTSConnections
+        $rdpEnabled = ($denyConnections -eq 0)
+        $settingAvailable = $true
+    }
+    catch { }
+
+    $serviceState = 'Okunamadı'
+    try {
+        $service = Get-Service -Name 'TermService' -ErrorAction Stop
+        $serviceState = switch ([string]$service.Status) {
+            'Running' { 'Çalışıyor' }
+            'Stopped' { 'Durdurulmuş' }
+            'StartPending' { 'Başlatılıyor' }
+            'StopPending' { 'Durduruluyor' }
+            default { [string]$service.Status }
+        }
+    }
+    catch { }
+
+    $rulesAvailable = $false
+    $rules = @()
+    try {
+        $rules = @(Get-NetFirewallRule -PolicyStore ActiveStore -ErrorAction Stop | Where-Object { $_.Name -like 'RemoteDesktop*' -and $_.Direction -eq 'Inbound' })
+        $rulesAvailable = $true
+    }
+    catch { }
+    $enabledRules = @($rules | Where-Object { [string]$_.Enabled -eq 'True' }).Count
+    $rdpText = if (-not $settingAvailable) { 'Ayar okunamadı' } elseif ($rdpEnabled) { 'Bağlantılara izin verecek şekilde ayarlı' } else { 'Bağlantılar kapalı' }
+    $summary = if (-not $settingAvailable) { 'Uzak Masaüstü ayarı okunamadı.' } elseif ($rdpEnabled) { 'Uzak Masaüstü yerel ayarı bağlantıya izin veriyor.' } else { 'Uzak Masaüstü yerel ayarı bağlantıları kapatıyor.' }
+
+    return [pscustomobject]@{
+        Available = $settingAvailable
+        Enabled = $rdpEnabled
+        Summary = $summary
+        Rows = [ordered]@{
+            'Yerel bağlantı ayarı' = $rdpText
+            'Uzak Masaüstü hizmeti' = $serviceState
+            'Etkin yerleşik gelen kural' = if ($rulesAvailable) { '{0} / {1}' -f $enabledRules, $rules.Count } else { 'Okunamadı' }
+            'Kapsam' = 'Bu yerel durum tek başına internetten erişilebilirliği göstermez; güvenlik duvarı, ağ ve kuruluş ilkeleri de etkiler.'
+        }
+        Error = ''
+    }
+}
+
 function Get-HealthFindings {
-    param([object]$Snapshot, [object]$Firewall, [object]$Defender, [object]$Devices, [object[]]$Issues)
+    param([object]$Snapshot, [object]$Firewall, [object]$Defender, [object]$Devices, [object]$RemoteAccess, [object[]]$Issues)
     $findings = [System.Collections.Generic.List[object]]::new()
 
     if ($Snapshot) {
@@ -726,6 +776,10 @@ function Get-HealthFindings {
     }
     elseif ($Defender) {
         Add-HealthFinding -List $findings -Severity 'Bilgi' -Title 'Antivirüs durumu doğrulanamadı' -Detail $Defender.Summary -Advice 'Üçüncü taraf koruma yazılımı kullanıyorsanız Windows Güvenliği uygulamasından etkin sağlayıcıyı kontrol edin.'
+    }
+
+    if ($RemoteAccess -and $RemoteAccess.Available -and $RemoteAccess.Enabled) {
+        Add-HealthFinding -List $findings -Severity 'Bilgi' -Title 'Uzak Masaüstü bağlantı ayarı açık' -Detail $RemoteAccess.Summary -Advice 'Bu özelliği kullanmıyorsanız Windows ayarlarında veya cihaz yöneticinizle kontrol edin. Bu uygulama erişimi kapatmaz; yerel ayar dış erişimin mümkün olduğunu tek başına kanıtlamaz.'
     }
 
     if ($Devices -and $Devices.Available -and $Devices.Count -gt 0) {
@@ -990,6 +1044,10 @@ function Update-FirewallInterface {
         $defenderRecommendations[('Öneri {0}' -f ($i + 1))] = $script:defenderOverview.Recommendations[$i]
     }
     Add-SpecCard -Panel $firewallStack -Title 'Antivirüs notları' -Rows $defenderRecommendations
+
+    if ($script:remoteAccessOverview) {
+        Add-SpecCard -Panel $firewallStack -Title 'Uzak Masaüstü ve gelen kurallar' -Rows $script:remoteAccessOverview.Rows
+    }
 }
 
 function Update-HealthInterface {
@@ -1083,6 +1141,13 @@ function New-ReportText {
         foreach ($recommendation in $script:defenderOverview.Recommendations) { $lines.Add('Öneri: ' + $recommendation) }
     }
     $lines.Add('')
+    $lines.Add('[Uzak Masaüstü ve gelen kurallar]')
+    if ($script:remoteAccessOverview) {
+        $lines.Add('Genel durum: ' + $script:remoteAccessOverview.Summary)
+        foreach ($row in $script:remoteAccessOverview.Rows.GetEnumerator()) { $lines.Add($row.Key + ': ' + $row.Value) }
+    }
+    else { $lines.Add('Durum okunamadı.') }
+    $lines.Add('')
     $lines.Add('[Sağlık özeti]')
     foreach ($finding in $script:healthFindings) {
         $lines.Add(('{0} | {1}' -f $finding.Severity, $finding.Title))
@@ -1157,9 +1222,10 @@ function Start-Scan {
     }
     $script:firewallOverview = Get-FirewallOverview
     $script:defenderOverview = Get-DefenderOverview
+    $script:remoteAccessOverview = Get-RemoteAccessOverview
     $script:deviceOverview = Get-DeviceOverview
     try {
-        $script:healthFindings = @(Get-HealthFindings -Snapshot $script:computerSnapshot -Firewall $script:firewallOverview -Defender $script:defenderOverview -Devices $script:deviceOverview -Issues $script:recurringIssues)
+        $script:healthFindings = @(Get-HealthFindings -Snapshot $script:computerSnapshot -Firewall $script:firewallOverview -Defender $script:defenderOverview -Devices $script:deviceOverview -RemoteAccess $script:remoteAccessOverview -Issues $script:recurringIssues)
     }
     catch {
         $script:healthFindings = @([pscustomobject]@{
@@ -1190,6 +1256,10 @@ $window.FindName('OpenEncryptionSettingsButton').Add_Click({
 $window.FindName('OpenTpmButton').Add_Click({
     try { Start-Process -FilePath 'tpm.msc' }
     catch { $statusText.Text = 'TPM yönetimi açılamadı: ' + $_.Exception.Message }
+})
+$window.FindName('OpenRemoteDesktopSettingsButton').Add_Click({
+    try { Start-Process -FilePath 'ms-settings:remotedesktop' }
+    catch { $statusText.Text = 'Uzak Masaüstü ayarları açılamadı: ' + $_.Exception.Message }
 })
 $window.FindName('OpenWindowsUpdateButton').Add_Click({
     try { Start-Process -FilePath 'ms-settings:windowsupdate' }
