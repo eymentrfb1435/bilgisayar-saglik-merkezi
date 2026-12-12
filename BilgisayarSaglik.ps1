@@ -65,7 +65,7 @@ $xaml = @'
       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <StackPanel VerticalAlignment="Center">
         <TextBlock Text="Bilgisayar Sağlık Merkezi" FontSize="25" FontWeight="Bold" Foreground="#F4F7FF"/>
-        <TextBlock Text="Sistem özellikleri ve tekrarlayan Windows hataları" FontSize="13" Foreground="#91A0BD" Margin="0,4,0,0"/>
+        <TextBlock Text="Sistem durumu, Windows güvenliği ve tekrarlayan hatalar" FontSize="13" Foreground="#91A0BD" Margin="0,4,0,0"/>
       </StackPanel>
       <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
         <Button x:Name="RefreshButton" Content="Şimdi tara" Background="#3459D4"/>
@@ -99,30 +99,44 @@ $xaml = @'
           </ScrollViewer>
         </Border>
       </TabItem>
+      <TabItem Header="Sağlık özeti">
+        <Border Background="#10192A" CornerRadius="0,12,12,12" Padding="20">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+              <TextBlock Text="Bu taramada öne çıkanlar" FontSize="19" FontWeight="Bold" Foreground="#F2F5FF"/>
+              <TextBlock Text="Disk alanı, bellek, Windows Defender, güvenlik duvarı ve tekrarlayan olay kayıtlarından oluşturulan açıklayıcı bulgular. Anlık kullanım değerleri kısa süreli ölçümdür." TextWrapping="Wrap" Foreground="#91A0BD" Margin="0,6,0,0"/>
+            </StackPanel>
+            <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="HealthStack"/></ScrollViewer>
+          </DockPanel>
+        </Border>
+      </TabItem>
       <TabItem Header="Tekrarlayan hatalar">
         <Border Background="#10192A" CornerRadius="0,12,12,12" Padding="20">
           <DockPanel>
             <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
               <TextBlock Text="Son 14 günün olay kayıtları" FontSize="19" FontWeight="Bold" Foreground="#F2F5FF"/>
-              <TextBlock Text="Sistem ve Uygulama günlüklerindeki hata kayıtları incelenir (her günlükten en fazla 2.000 kayıt). Aynı kaynak ve olay kodu en az 3 kez görülürse burada listelenir. Bu uygulama bilgisayarınızda otomatik değişiklik yapmaz." TextWrapping="Wrap" Foreground="#91A0BD" Margin="0,6,0,0"/>
+              <TextBlock Text="Sistem ve Uygulama günlüklerindeki kritik ve hata kayıtları incelenir (her günlükten en fazla 2.000 kayıt). Aynı kaynak ve olay kodu en az 3 kez görülürse burada listelenir. Bu uygulama bilgisayarınızda otomatik değişiklik yapmaz." TextWrapping="Wrap" Foreground="#91A0BD" Margin="0,6,0,0"/>
             </StackPanel>
             <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="IssuesStack"/></ScrollViewer>
           </DockPanel>
         </Border>
       </TabItem>
-      <TabItem Header="Güvenlik duvarı">
+      <TabItem Header="Koruma">
         <Border Background="#10192A" CornerRadius="0,12,12,12" Padding="20">
           <DockPanel>
             <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
               <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <StackPanel>
-                  <TextBlock Text="Windows Defender Güvenlik Duvarı" FontSize="19" FontWeight="Bold" Foreground="#F2F5FF"/>
-                  <TextBlock Text="Windows'un mevcut güvenlik duvarı ayarlarını görüntüleyin." Foreground="#91A0BD" Margin="0,6,0,0"/>
+                  <TextBlock Text="Windows güvenlik koruması" FontSize="19" FontWeight="Bold" Foreground="#F2F5FF"/>
+                  <TextBlock Text="Defender Antivirus ve Güvenlik Duvarı'nın mevcut durumunu görüntüleyin." Foreground="#91A0BD" Margin="0,6,0,0"/>
                 </StackPanel>
-                <Button x:Name="OpenFirewallButton" Grid.Column="1" Content="Windows ayarlarını aç" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                  <Button x:Name="OpenWindowsSecurityButton" Content="Windows Güvenliği" Background="#233354"/>
+                  <Button x:Name="OpenFirewallButton" Content="Güvenlik duvarı ayarları" Background="#233354" Margin="0"/>
+                </StackPanel>
               </Grid>
-              <TextBlock Text="Bu denetim yalnızca okuma yapar. Profil veya kural ayarları değiştirilmez. Yenile düğmesiyle durumu tekrar okuyabilirsiniz." TextWrapping="Wrap" Foreground="#91A0BD" Margin="0,12,0,0"/>
+              <TextBlock Text="Bu denetim yalnızca okuma yapar. Koruma veya kural ayarları değiştirilmez. Windows Güvenliği ayrıntılı koruma durumunu, Güvenlik Duvarı ayarları ise profil ilkelerini açar." TextWrapping="Wrap" Foreground="#91A0BD" Margin="0,12,0,0"/>
             </StackPanel>
             <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="FirewallStack"/></ScrollViewer>
           </DockPanel>
@@ -136,8 +150,8 @@ $xaml = @'
               <TextBlock Text="Her hata kartında olası nedenler ve adım adım öneriler bulunur. Önce önemli dosyalarınızı yedekleyin; BIOS, sürücü veya disk işlemlerinde bilgisayar üreticinizin yönergelerini izleyin. Donanım arızası şüphesinde teknik destek alın." TextWrapping="Wrap" FontSize="14" Foreground="#B2BED4" Margin="0,10,0,22"/>
               <TextBlock Text="Bu sürümün okuyabildikleri" FontSize="16" FontWeight="Bold" Foreground="#EAF0FF"/>
               <TextBlock Text="Windows CIM/WMI üzerinden işletim sistemi, cihaz modeli, işlemci, bellek modülleri, grafik birimleri, diskler, anakart, BIOS, pil ve etkin ağ bağdaştırıcılarını gösterir. Erişim izni olmayan veya üretici tarafından paylaşılmayan alanlar boş görünebilir." TextWrapping="Wrap" FontSize="14" Foreground="#B2BED4" Margin="0,8,0,18"/>
-              <TextBlock Text="Hata taraması, Windows Olay Görüntüleyicisi'nin Sistem ve Uygulama günlüklerindeki son 14 günün hata kayıtlarını kullanır; her günlükten en fazla 2.000 kayıt alınır. Donanım ölçümleri (sıcaklık gibi) bu sürümde okunmaz; bu nedenle uygulama tek başına arıza teşhisi koymaz." TextWrapping="Wrap" FontSize="14" Foreground="#B2BED4"/>
-              <TextBlock Text="Güvenlik Duvarı sekmesi, Windows Defender Güvenlik Duvarı'nın etki alanı, özel ve genel profillerini, varsayılan trafik davranışını ve etkin ağ türünü okur. Ayar değiştirmez; Windows ayarları bağlantısı yerleşik denetim panelini açar." TextWrapping="Wrap" FontSize="14" Foreground="#B2BED4" Margin="0,18,0,0"/>
+              <TextBlock Text="Hata taraması, Windows Olay Görüntüleyicisi'nin Sistem ve Uygulama günlüklerindeki son 14 günün kritik/hata kayıtlarını kullanır; her günlükten en fazla 2.000 kayıt alınır. Donanım ölçümleri (sıcaklık gibi) bu sürümde okunmaz; bu nedenle uygulama tek başına arıza teşhisi koymaz." TextWrapping="Wrap" FontSize="14" Foreground="#B2BED4"/>
+              <TextBlock Text="Koruma sekmesi, Windows Defender Antivirus durumu ile Güvenlik Duvarı'nın etki alanı, özel ve genel profillerini, varsayılan trafik davranışını ve etkin ağ türünü okur. Ayar değiştirmez; Windows ayarları bağlantısı yerleşik denetim panelini açar." TextWrapping="Wrap" FontSize="14" Foreground="#B2BED4" Margin="0,18,0,0"/>
             </StackPanel>
           </ScrollViewer>
         </Border>
@@ -159,9 +173,13 @@ $specsLeft = $window.FindName('SpecsLeft')
 $specsRight = $window.FindName('SpecsRight')
 $issuesStack = $window.FindName('IssuesStack')
 $firewallStack = $window.FindName('FirewallStack')
+$healthStack = $window.FindName('HealthStack')
 $script:computerSpecs = [ordered]@{}
+$script:computerSnapshot = $null
 $script:recurringIssues = @()
 $script:firewallOverview = $null
+$script:defenderOverview = $null
+$script:healthFindings = @()
 $script:lastScan = Get-Date
 
 function Format-SizeGB {
@@ -234,12 +252,21 @@ function Get-ComputerSpecs {
     $bios = Get-CimInstance Win32_BIOS -ErrorAction SilentlyContinue | Select-Object -First 1
     $physicalDisks = @(Get-CimInstance Win32_DiskDrive -ErrorAction SilentlyContinue)
     $logicalDisks = @(Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3' -ErrorAction SilentlyContinue)
+    $storageHealth = @()
+    try { $storageHealth = @(Get-PhysicalDisk -ErrorAction Stop) } catch { $storageHealth = @() }
     $batteries = @(Get-CimInstance Win32_Battery -ErrorAction SilentlyContinue)
     $adapters = @(Get-CimInstance Win32_NetworkAdapterConfiguration -Filter 'IPEnabled=True' -ErrorAction SilentlyContinue)
 
     $cpuNames = Join-Values @($processors | ForEach-Object { $_.Name })
     $gpuNames = Join-Values @($gpus | ForEach-Object { $_.Name })
     $ramBytes = [double](($memory | Measure-Object -Property Capacity -Sum).Sum)
+    $visibleRamBytes = [double]$os.TotalVisibleMemorySize * 1KB
+    $freeRamBytes = [double]$os.FreePhysicalMemory * 1KB
+    $ramUsedPercent = if ($visibleRamBytes -gt 0) { [math]::Round((($visibleRamBytes - $freeRamBytes) / $visibleRamBytes) * 100) } else { $null }
+    $cpuLoadValues = @($processors | Where-Object { $null -ne $_.LoadPercentage } | ForEach-Object { [double]$_.LoadPercentage })
+    $cpuLoad = if ($cpuLoadValues.Count) { [math]::Round(($cpuLoadValues | Measure-Object -Average).Average) } else { $null }
+    $cpuLoadText = if ($null -ne $cpuLoad) { "$cpuLoad% (son saniye)" } else { 'Okunamadı' }
+    $ramSummary = '{0} kurulu · {1} boş · kullanım {2}' -f (Format-SizeGB $ramBytes), (Format-SizeGB $freeRamBytes), $(if ($null -ne $ramUsedPercent) { "$ramUsedPercent%" } else { 'bilinmiyor' })
     $ramRows = @($memory | ForEach-Object {
         $module = '{0} · {1}' -f ($_.DeviceLocator -replace '\s+', ' ').Trim(), (Format-SizeGB ([double]$_.Capacity))
         if ($_.Speed) { $module += ' · ' + $_.Speed + ' MHz' }
@@ -252,9 +279,24 @@ function Get-ComputerSpecs {
         if ($_.CurrentHorizontalResolution -and $_.CurrentVerticalResolution) { $detail += ' · ' + $_.CurrentHorizontalResolution + ' × ' + $_.CurrentVerticalResolution }
         $detail
     })
-    $diskRows = @($physicalDisks | ForEach-Object { '{0} · {1} · {2}' -f $_.Model, (Format-SizeGB ([double]$_.Size)), $_.InterfaceType })
+    $diskRows = @($physicalDisks | ForEach-Object {
+        $status = if ($_.Status) { $_.Status } else { 'Windows durumu bildirilmedi' }
+        '{0} · {1} · {2} · durum: {3}' -f $_.Model, (Format-SizeGB ([double]$_.Size)), $_.InterfaceType, $status
+    })
     $volumeRows = @($logicalDisks | ForEach-Object {
-        '{0}  Toplam {1} · Boş {2}' -f $_.DeviceID, (Format-SizeGB ([double]$_.Size)), (Format-SizeGB ([double]$_.FreeSpace))
+        $freePercent = if ([double]$_.Size -gt 0) { [math]::Round(([double]$_.FreeSpace / [double]$_.Size) * 100, 1) } else { 0 }
+        '{0}  Toplam {1} · Boş {2} ({3}%)' -f $_.DeviceID, (Format-SizeGB ([double]$_.Size)), (Format-SizeGB ([double]$_.FreeSpace)), $freePercent
+    })
+    $volumeDetails = @($logicalDisks | Where-Object { [double]$_.Size -gt 0 } | ForEach-Object {
+        [pscustomobject]@{
+            Drive = [string]$_.DeviceID
+            Size = [double]$_.Size
+            Free = [double]$_.FreeSpace
+            FreePercent = [math]::Round(([double]$_.FreeSpace / [double]$_.Size) * 100, 1)
+        }
+    })
+    $storageHealthRows = @($storageHealth | ForEach-Object {
+        '{0} · sağlık: {1} · çalışma: {2}' -f $_.FriendlyName, $_.HealthStatus, (Join-Values @($_.OperationalStatus))
     })
     $networkRows = @($adapters | ForEach-Object {
         $ips = @($_.IPAddress | Where-Object { $_ -notmatch ':' }) -join ', '
@@ -277,10 +319,12 @@ function Get-ComputerSpecs {
             'Fiziksel çekirdek' = (Join-Values @($processors | ForEach-Object { $_.NumberOfCores }))
             'Mantıksal işlemci' = (Join-Values @($processors | ForEach-Object { $_.NumberOfLogicalProcessors }))
             'Azami hız' = (Join-Values @($processors | ForEach-Object { if ($_.MaxClockSpeed) { "$($_.MaxClockSpeed) MHz" } }))
+            'Anlık kullanım' = $cpuLoadText
         }
         'Bellek (RAM)' = [ordered]@{
             'Toplam kurulu' = (Format-SizeGB $ramBytes)
-            'Windows için kullanılabilir' = (Format-SizeGB ([double]$os.FreePhysicalMemory * 1KB))
+            'Windows için kullanılabilir' = (Format-SizeGB $freeRamBytes)
+            'Kullanım' = if ($null -ne $ramUsedPercent) { "$ramUsedPercent%" } else { 'Bilinmiyor' }
             'Bellek modülleri' = (Join-Values $ramRows)
         }
         'Grafik ve ekran' = [ordered]@{
@@ -290,6 +334,7 @@ function Get-ComputerSpecs {
         'Depolama' = [ordered]@{
             'Fiziksel diskler' = (Join-Values $diskRows)
             'Yerel bölümler' = (Join-Values $volumeRows)
+            'Windows Storage sağlık bilgisi' = (Join-Values $storageHealthRows)
         }
         'Anakart ve BIOS' = [ordered]@{
             'Anakart' = (Join-Values @($baseboard.Manufacturer, $baseboard.Product, $baseboard.Version))
@@ -302,7 +347,16 @@ function Get-ComputerSpecs {
             'Etkin ağ bağdaştırıcıları' = (Join-Values $networkRows)
         }
     }
-    return @{ Specs = $specs; Cpu = $cpuNames; Ram = (Format-SizeGB $ramBytes); Gpu = (Join-Values @($gpus | ForEach-Object { $_.Name })) }
+    return @{
+        Specs = $specs
+        Cpu = $cpuNames
+        CpuLoad = $cpuLoadText
+        Ram = $ramSummary
+        Gpu = (Join-Values @($gpus | ForEach-Object { $_.Name }))
+        RamUsedPercent = $ramUsedPercent
+        Volumes = $volumeDetails
+        StorageHealth = @($storageHealth)
+    }
 }
 
 function Convert-FirewallBoolean {
@@ -401,6 +455,141 @@ function Get-FirewallOverview {
     }
 }
 
+function Get-DefenderOverview {
+    try {
+        $status = Get-MpComputerStatus -ErrorAction Stop
+        $mode = [string]$status.AMRunningMode
+        $passiveMode = $mode -match 'Passive'
+        $antivirusEnabled = [bool]$status.AntivirusEnabled
+        $realTimeEnabled = [bool]$status.RealTimeProtectionEnabled
+        $signatureAge = if ($null -ne $status.AntivirusSignatureAge -and [double]$status.AntivirusSignatureAge -lt 4294967295) { [int]$status.AntivirusSignatureAge } else { $null }
+        $quickScanAge = if ($null -ne $status.QuickScanAge -and [double]$status.QuickScanAge -lt 4294967295) { [int]$status.QuickScanAge } else { $null }
+
+        if ($passiveMode) { $summary = 'Defender pasif modda; başka bir güvenlik sağlayıcısı etkin olabilir.' }
+        elseif ($antivirusEnabled -and $realTimeEnabled) { $summary = 'Antivirüs ve gerçek zamanlı koruma etkin görünüyor.' }
+        elseif ($antivirusEnabled) { $summary = 'Gerçek zamanlı koruma kapalı görünüyor.' }
+        else { $summary = 'Defender Antivirus etkin görünmüyor; başka bir sağlayıcı yönetiyor olabilir.' }
+
+        $signatureDate = if ($status.AntivirusSignatureLastUpdated) { ([datetime]$status.AntivirusSignatureLastUpdated).ToString('dd.MM.yyyy HH:mm') } else { 'Bilinmiyor' }
+        $quickScanEnd = if ($status.QuickScanEndTime) { ([datetime]$status.QuickScanEndTime).ToString('dd.MM.yyyy HH:mm') } else { 'Kayıt bulunamadı' }
+        $signatureAgeText = if ($null -ne $signatureAge) { "$signatureAge gün" } else { 'Bilinmiyor' }
+        $quickScanAgeText = if ($null -ne $quickScanAge) { "$quickScanAge gün" } else { 'Kayıt bulunamadı' }
+        $recommendations = New-Object System.Collections.Generic.List[string]
+        if ($passiveMode) {
+            $recommendations.Add('Başka bir antivirüs ürünü kullanıyorsanız Windows Güvenliği uygulamasındaki güvenlik sağlayıcısı durumunu doğrulayın.')
+        }
+        elseif (-not $realTimeEnabled) {
+            $recommendations.Add('Windows Güvenliği > Virüs ve tehdit koruması bölümünden koruma durumunu kontrol edin. Kuruluş tarafından yönetilen cihazlarda yöneticinize danışın.')
+        }
+        if (-not $passiveMode -and $null -ne $signatureAge -and $signatureAge -gt 7) {
+            $recommendations.Add('Güvenlik tanımları 7 günden eski görünüyor. Windows Update veya Windows Güvenliği üzerinden güncelleme durumunu kontrol edin.')
+        }
+        if ($recommendations.Count -eq 0) { $recommendations.Add('Microsoft Defender durumu etkin görünüyor. Windows Güvenliği uygulaması ayrıntılı koruma durumunun doğrulanacağı yerdir.') }
+
+        return [pscustomobject]@{
+            Available = $true
+            Summary = $summary
+            Mode = $mode
+            AntivirusEnabled = $antivirusEnabled
+            RealTimeEnabled = $realTimeEnabled
+            PassiveMode = $passiveMode
+            SignatureAge = $signatureAge
+            Rows = [ordered]@{
+                'Antivirüs' = (Convert-FirewallBoolean $antivirusEnabled)
+                'Gerçek zamanlı koruma' = (Convert-FirewallBoolean $realTimeEnabled)
+                'Çalışma modu' = $(if ($mode) { $mode } else { 'Bilinmiyor' })
+                'Güvenlik tanımı güncellendi' = $signatureDate
+                'Tanım yaşı' = $signatureAgeText
+                'Son hızlı tarama' = $quickScanEnd
+                'Hızlı tarama yaşı' = $quickScanAgeText
+            }
+            Recommendations = @($recommendations)
+            Error = ''
+        }
+    }
+    catch {
+        return [pscustomobject]@{
+            Available = $false
+            Summary = 'Microsoft Defender Antivirus bilgisi okunamadı.'
+            Mode = ''
+            AntivirusEnabled = $false
+            RealTimeEnabled = $false
+            PassiveMode = $false
+            SignatureAge = $null
+            Rows = [ordered]@{ 'Ayrıntı' = $_.Exception.Message }
+            Recommendations = @('Windows Defender cmdletleri bu Windows kurulumunda kullanılamıyor olabilir.', 'Üçüncü taraf güvenlik yazılımı kullanıyorsanız sağlayıcı durumunu Windows Güvenliği uygulamasından kontrol edin.')
+            Error = $_.Exception.Message
+        }
+    }
+}
+
+function Add-HealthFinding {
+    param([System.Collections.Generic.List[object]]$List, [string]$Severity, [string]$Title, [string]$Detail, [string]$Advice)
+    $List.Add([pscustomobject]@{ Severity = $Severity; Title = $Title; Detail = $Detail; Advice = $Advice })
+}
+
+function Get-HealthFindings {
+    param([object]$Snapshot, [object]$Firewall, [object]$Defender, [object[]]$Issues)
+    $findings = [System.Collections.Generic.List[object]]::new()
+
+    if ($Snapshot) {
+        if ($null -ne $Snapshot.RamUsedPercent -and [double]$Snapshot.RamUsedPercent -ge 90) {
+            Add-HealthFinding -List $findings -Severity 'Uyarı' -Title 'Bellek kullanımı yüksek' -Detail ('Tarama anında RAM kullanım tahmini %{0}.' -f $Snapshot.RamUsedPercent) -Advice 'Birden fazla uygulama açıksa gerekmeyenleri kapatıp kullanımın düşüp düşmediğini gözlemleyin. Bu tek ölçüm kalıcı bellek sorunu anlamına gelmez.'
+        }
+        foreach ($volume in @($Snapshot.Volumes)) {
+            if ([double]$volume.Free -lt 10GB -or [double]$volume.FreePercent -lt 15) {
+                Add-HealthFinding -List $findings -Severity 'Uyarı' -Title ('{0} sürücüsünde boş alan az' -f $volume.Drive) -Detail ('Boş alan {0} ({1:N1}%).' -f (Format-SizeGB ([double]$volume.Free)), $volume.FreePercent) -Advice 'Windows Depolama ayarlarından büyük ve gereksiz dosyaları gözden geçirin. Sistem dosyalarını elle silmeyin; önemli dosyaları yedekleyin.'
+            }
+        }
+        $unhealthyDisks = @($Snapshot.StorageHealth | Where-Object { [string]$_.HealthStatus -in @('Warning', 'Unhealthy') })
+        foreach ($disk in $unhealthyDisks) {
+            Add-HealthFinding -List $findings -Severity 'Önemli' -Title ('Depolama aygıtı durum bildiriyor: {0}' -f $disk.FriendlyName) -Detail ('Windows Storage sağlık durumu: {0} · çalışma: {1}' -f $disk.HealthStatus, (Join-Values @($disk.OperationalStatus))) -Advice 'Önemli dosyaları yedekleyin. Disk üreticisinin tanılama aracını kullanın veya teknik destek alın; Windows raporu tek başına kesin donanım teşhisi değildir.'
+        }
+    }
+
+    if ($Firewall -and $Firewall.Available) {
+        $disabledProfiles = @($Firewall.Profiles | Where-Object { -not $_.Enabled })
+        if ($disabledProfiles.Count -gt 0) {
+            Add-HealthFinding -List $findings -Severity 'Uyarı' -Title 'Güvenlik duvarı profili kapalı' -Detail $Firewall.Summary -Advice 'Profilin neden kapalı olduğunu Windows Güvenliği veya cihaz yöneticisiyle inceleyin. Uygulama ayarları otomatik değiştirmez.'
+        }
+        $allowProfiles = @($Firewall.Profiles | Where-Object { $_.Inbound -eq 'Allow' })
+        if ($allowProfiles.Count -gt 0) {
+            Add-HealthFinding -List $findings -Severity 'Bilgi' -Title 'Gelen bağlantı politikası izin veriyor' -Detail ('Varsayılan gelen davranışı izin olan profil sayısı: {0}.' -f $allowProfiles.Count) -Advice 'Bu yapılandırma bilinçli değilse Windows Güvenliği veya cihaz yöneticinizle gözden geçirin; genel ağlarda yalnızca gerekli uygulamalara izin verin.'
+        }
+    }
+    elseif ($Firewall) {
+        Add-HealthFinding -List $findings -Severity 'Bilgi' -Title 'Güvenlik duvarı durumu doğrulanamadı' -Detail $Firewall.Summary -Advice 'Koruma sekmesindeki ayrıntıya bakın ve gerekirse Windows Güvenliği uygulamasından kontrol edin.'
+    }
+
+    if ($Defender -and $Defender.Available) {
+        if (-not $Defender.RealTimeEnabled -and -not $Defender.PassiveMode) {
+            Add-HealthFinding -List $findings -Severity 'Uyarı' -Title 'Defender gerçek zamanlı koruması etkin değil' -Detail $Defender.Summary -Advice 'Windows Güvenliği uygulamasında virüs ve tehdit koruması durumunu doğrulayın. Başka antivirüs veya kuruluş ilkesi bunu yönetiyor olabilir.'
+        }
+        if (-not $Defender.PassiveMode -and $null -ne $Defender.SignatureAge -and [int]$Defender.SignatureAge -gt 7) {
+            Add-HealthFinding -List $findings -Severity 'Bilgi' -Title 'Defender tanımları eski' -Detail ('Güvenlik tanımları {0} gündür güncellenmemiş görünüyor.' -f $Defender.SignatureAge) -Advice 'Windows Update veya Windows Güvenliği üzerinden tanım güncelleme durumunu kontrol edin.'
+        }
+    }
+    elseif ($Defender) {
+        Add-HealthFinding -List $findings -Severity 'Bilgi' -Title 'Antivirüs durumu doğrulanamadı' -Detail $Defender.Summary -Advice 'Üçüncü taraf koruma yazılımı kullanıyorsanız Windows Güvenliği uygulamasından etkin sağlayıcıyı kontrol edin.'
+    }
+
+    $issueCount = 0
+    $criticalIssueCount = 0
+    if ($null -ne $Issues) {
+        $issueCount = $Issues.Count
+        $criticalIssueCount = @($Issues | Where-Object { $_.Severity -eq 'Kritik' }).Count
+    }
+    if ($issueCount -gt 0) {
+        $eventSeverity = if ($criticalIssueCount -gt 0) { 'Önemli' } else { 'Uyarı' }
+        Add-HealthFinding -List $findings -Severity $eventSeverity -Title 'Tekrarlayan Windows hataları bulundu' -Detail ('Son 14 günde {0} hata grubu eşiği aştı; {1} grupta kritik kayıt var.' -f $issueCount, $criticalIssueCount) -Advice 'Tekrarlayan hatalar sekmesinde kaynak, olay kodu ve önerilen inceleme adımlarına bakın.'
+    }
+
+    if ($findings.Count -eq 0) {
+        Add-HealthFinding -List $findings -Severity 'Bilgi' -Title 'Bu taramada belirgin uyarı saptanmadı' -Detail 'Kontrol edilen ölçümler eşik değerlerini aşmadı.' -Advice 'Bu tarama kesin arıza teşhisi değildir; devam eden belirtiler varsa ayrıca inceleyin.'
+    }
+    return @($findings)
+}
+
 function Get-FixGuidance {
     param([string]$Provider, [int]$Id)
     if ($Provider -match 'Kernel-Power' -and $Id -eq 41) {
@@ -438,11 +627,13 @@ function Get-RecurringIssues {
     $events = @()
     $readErrors = @()
     foreach ($logName in @('System', 'Application')) {
-        try {
-            $events += @(Get-WinEvent -FilterHashtable @{ LogName = $logName; Level = 2; StartTime = $start } -MaxEvents 2000 -ErrorAction Stop)
-        }
-        catch {
-            if ($_.FullyQualifiedErrorId -notlike 'NoMatchingEventsFound*') { $readErrors += $logName }
+        foreach ($level in @(1, 2)) {
+            try {
+                $events += @(Get-WinEvent -FilterHashtable @{ LogName = $logName; Level = $level; StartTime = $start } -MaxEvents 1000 -ErrorAction Stop)
+            }
+            catch {
+                if ($_.FullyQualifiedErrorId -notlike 'NoMatchingEventsFound*') { $readErrors += $logName }
+            }
         }
     }
     $recurring = @($events | Group-Object { '{0}|{1}' -f $_.ProviderName, $_.Id } | Where-Object { $_.Count -ge 3 } | Sort-Object Count -Descending)
@@ -451,6 +642,7 @@ function Get-RecurringIssues {
         $latest = $group.Group | Sort-Object TimeCreated -Descending | Select-Object -First 1
         $provider = [string]$latest.ProviderName
         $eventId = [int]$latest.Id
+        $criticalCount = @($group.Group | Where-Object { $_.Level -eq 1 }).Count
         $message = ([string]$latest.Message -replace '\s+', ' ').Trim()
         if ($message.Length -gt 340) { $message = $message.Substring(0, 337) + '…' }
         $guidance = Get-FixGuidance -Provider $provider -Id $eventId
@@ -458,6 +650,8 @@ function Get-RecurringIssues {
             Provider = $provider
             Id = $eventId
             Count = $group.Count
+            CriticalCount = $criticalCount
+            Severity = if ($criticalCount -gt 0) { 'Kritik' } else { 'Hata' }
             Latest = $latest.TimeCreated
             LogName = $latest.LogName
             Title = $guidance.Title
@@ -483,12 +677,12 @@ function Add-IssueCard {
     $title.Foreground = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#F3F6FF')
     $null = $stack.Children.Add($title)
     $meta = New-Object System.Windows.Controls.TextBlock
-    $meta.Text = 'Son 14 günde {0} kez · Son kayıt {1:dd.MM.yyyy HH:mm} · {2}' -f $Issue.Count, $Issue.Latest, $Issue.LogName
+    $meta.Text = 'Son 14 günde {0} kez · Son kayıt {1:dd.MM.yyyy HH:mm} · {2} günlüğü · {3}' -f $Issue.Count, $Issue.Latest, $Issue.LogName, $Issue.Severity
     $meta.Foreground = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#8FA2C5')
     $meta.Margin = [System.Windows.Thickness]::new(0, 5, 0, 10)
     $null = $stack.Children.Add($meta)
     $kind = New-Object System.Windows.Controls.TextBlock
-    $kind.Text = $Issue.Title
+    $kind.Text = $Issue.Severity + ' · ' + $Issue.Title
     $kind.FontSize = 14
     $kind.FontWeight = 'SemiBold'
     $kind.Foreground = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#9EB8FF')
@@ -534,6 +728,7 @@ function Update-Interface {
         foreach ($issue in $script:recurringIssues) { Add-IssueCard -Issue $issue }
     }
     Update-FirewallInterface
+    Update-HealthInterface
 }
 
 function Update-FirewallInterface {
@@ -547,24 +742,48 @@ function Update-FirewallInterface {
             'Önerilen adım' = ($script:firewallOverview.Recommendations -join "`n")
         }
         Add-SpecCard -Panel $firewallStack -Title 'Bilgi alınamadı' -Rows $unavailableRows
-        return
+    }
+    else {
+        $summaryRows = [ordered]@{
+            'Genel durum' = $script:firewallOverview.Summary
+            'Etkin ağ profili' = $script:firewallOverview.Networks
+        }
+        Add-SpecCard -Panel $firewallStack -Title 'Genel görünüm' -Rows $summaryRows
+
+        foreach ($profile in $script:firewallOverview.Profiles) {
+            Add-SpecCard -Panel $firewallStack -Title $profile.Title -Rows $profile.Rows
+        }
+
+        $recommendationRows = [ordered]@{}
+        for ($i = 0; $i -lt $script:firewallOverview.Recommendations.Count; $i++) {
+            $recommendationRows[('Öneri {0}' -f ($i + 1))] = $script:firewallOverview.Recommendations[$i]
+        }
+        Add-SpecCard -Panel $firewallStack -Title 'Güvenlik duvarı notları' -Rows $recommendationRows
     }
 
-    $summaryRows = [ordered]@{
-        'Genel durum' = $script:firewallOverview.Summary
-        'Etkin ağ profili' = $script:firewallOverview.Networks
-    }
-    Add-SpecCard -Panel $firewallStack -Title 'Genel görünüm' -Rows $summaryRows
+    if ($null -eq $script:defenderOverview) { return }
+    $defenderRows = [ordered]@{ 'Genel durum' = $script:defenderOverview.Summary }
+    foreach ($row in $script:defenderOverview.Rows.GetEnumerator()) { $defenderRows[$row.Key] = $row.Value }
+    if (-not $script:defenderOverview.Available) { $defenderRows['Ayrıntı'] = $script:defenderOverview.Error }
+    Add-SpecCard -Panel $firewallStack -Title 'Microsoft Defender Antivirus' -Rows $defenderRows
 
-    foreach ($profile in $script:firewallOverview.Profiles) {
-        Add-SpecCard -Panel $firewallStack -Title $profile.Title -Rows $profile.Rows
+    $defenderRecommendations = [ordered]@{}
+    for ($i = 0; $i -lt $script:defenderOverview.Recommendations.Count; $i++) {
+        $defenderRecommendations[('Öneri {0}' -f ($i + 1))] = $script:defenderOverview.Recommendations[$i]
     }
+    Add-SpecCard -Panel $firewallStack -Title 'Antivirüs notları' -Rows $defenderRecommendations
+}
 
-    $recommendationRows = [ordered]@{}
-    for ($i = 0; $i -lt $script:firewallOverview.Recommendations.Count; $i++) {
-        $recommendationRows[('Öneri {0}' -f ($i + 1))] = $script:firewallOverview.Recommendations[$i]
+function Update-HealthInterface {
+    $healthStack.Children.Clear()
+    foreach ($finding in $script:healthFindings) {
+        $rows = [ordered]@{
+            'Seviye' = $finding.Severity
+            'Açıklama' = $finding.Detail
+            'Önerilen adım' = $finding.Advice
+        }
+        Add-SpecCard -Panel $healthStack -Title $finding.Title -Rows $rows
     }
-    Add-SpecCard -Panel $firewallStack -Title 'Güvenlik notları' -Rows $recommendationRows
 }
 
 function New-ReportText {
@@ -592,10 +811,28 @@ function New-ReportText {
         foreach ($recommendation in $script:firewallOverview.Recommendations) { $lines.Add('Öneri: ' + $recommendation) }
     }
     $lines.Add('')
+    $lines.Add('[Microsoft Defender Antivirus]')
+    if ($null -eq $script:defenderOverview -or -not $script:defenderOverview.Available) {
+        $lines.Add('Durum okunamadı.')
+        if ($script:defenderOverview -and $script:defenderOverview.Error) { $lines.Add('Ayrıntı: ' + $script:defenderOverview.Error) }
+    }
+    else {
+        $lines.Add('Genel durum: ' + $script:defenderOverview.Summary)
+        foreach ($row in $script:defenderOverview.Rows.GetEnumerator()) { $lines.Add($row.Key + ': ' + $row.Value) }
+        foreach ($recommendation in $script:defenderOverview.Recommendations) { $lines.Add('Öneri: ' + $recommendation) }
+    }
+    $lines.Add('')
+    $lines.Add('[Sağlık özeti]')
+    foreach ($finding in $script:healthFindings) {
+        $lines.Add(('{0} | {1}' -f $finding.Severity, $finding.Title))
+        $lines.Add($finding.Detail)
+        $lines.Add('Öneri: ' + $finding.Advice)
+        $lines.Add('')
+    }
     $lines.Add('[Tekrarlayan olaylar - son 14 gün]')
     if ($script:recurringIssues.Count -eq 0) { $lines.Add('Eşik değerini karşılayan tekrarlayan hata bulunmadı.') }
     foreach ($issue in $script:recurringIssues) {
-        $lines.Add(('{0} | Olay {1} | {2} tekrar | Son: {3:dd.MM.yyyy HH:mm}' -f $issue.Provider, $issue.Id, $issue.Count, $issue.Latest))
+        $lines.Add(('{0} | Olay {1} | {2} | {3} tekrar | Son: {4:dd.MM.yyyy HH:mm}' -f $issue.Provider, $issue.Id, $issue.Severity, $issue.Count, $issue.Latest))
         $lines.Add($issue.Title)
         $lines.Add('Özet: ' + $issue.Message)
         $lines.Add($issue.Steps)
@@ -609,12 +846,14 @@ function Start-Scan {
     $window.Cursor = [System.Windows.Input.Cursors]::Wait
     try {
         $result = Get-ComputerSpecs
+        $script:computerSnapshot = $result
         $script:computerSpecs = $result.Specs
-        $cpuSummary.Text = $result.Cpu
+        $cpuSummary.Text = $result.Cpu + "`nAnlık yük: " + $result.CpuLoad
         $ramSummary.Text = $result.Ram
         $gpuSummary.Text = $result.Gpu
     }
     catch {
+        $script:computerSnapshot = $null
         $script:computerSpecs = [ordered]@{ 'Okuma hatası' = [ordered]@{ 'Ayrıntı' = $_.Exception.Message } }
         $cpuSummary.Text = 'Bilgi okunamadı'
         $ramSummary.Text = 'Bilgi okunamadı'
@@ -623,7 +862,8 @@ function Start-Scan {
     try {
         $diagnostics = Get-RecurringIssues
         $script:recurringIssues = @($diagnostics.Items)
-        $issueSummary.Text = if ($script:recurringIssues.Count -eq 0) { 'Tekrarlayan hata bulunmadı' } else { '{0} hata grubu bulundu' -f $script:recurringIssues.Count }
+        $criticalGroups = @($script:recurringIssues | Where-Object { $_.Severity -eq 'Kritik' }).Count
+        $issueSummary.Text = if ($script:recurringIssues.Count -eq 0) { 'Tekrarlayan hata bulunmadı' } elseif ($criticalGroups -gt 0) { '{0} grup · {1} kritik' -f $script:recurringIssues.Count, $criticalGroups } else { '{0} hata grubu bulundu' -f $script:recurringIssues.Count }
         if ($diagnostics.ReadErrors.Count -gt 0) {
             $script:recurringIssues = @($script:recurringIssues)
             $statusText.Text = 'Tarama tamamlandı. Okunamayan günlükler: ' + ($diagnostics.ReadErrors -join ', ')
@@ -636,12 +876,28 @@ function Start-Scan {
         $statusText.Text = 'Windows olay günlükleri okunamadı: ' + $_.Exception.Message
     }
     $script:firewallOverview = Get-FirewallOverview
+    $script:defenderOverview = Get-DefenderOverview
+    try {
+        $script:healthFindings = @(Get-HealthFindings -Snapshot $script:computerSnapshot -Firewall $script:firewallOverview -Defender $script:defenderOverview -Issues $script:recurringIssues)
+    }
+    catch {
+        $script:healthFindings = @([pscustomobject]@{
+            Severity = 'Bilgi'
+            Title = 'Sağlık özeti oluşturulamadı'
+            Detail = $_.Exception.Message
+            Advice = 'Özellik ve Koruma sekmelerindeki doğrudan ölçümlere bakın.'
+        })
+    }
     $script:lastScan = Get-Date
     Update-Interface
     $window.Cursor = [System.Windows.Input.Cursors]::Arrow
 }
 
 $window.FindName('RefreshButton').Add_Click({ Start-Scan })
+$window.FindName('OpenWindowsSecurityButton').Add_Click({
+    try { Start-Process -FilePath 'windowsdefender:' }
+    catch { $statusText.Text = 'Windows Güvenliği açılamadı: ' + $_.Exception.Message }
+})
 $window.FindName('OpenFirewallButton').Add_Click({
     try { Start-Process -FilePath 'control.exe' -ArgumentList 'firewall.cpl' }
     catch { $statusText.Text = 'Windows Güvenlik Duvarı açılamadı: ' + $_.Exception.Message }
